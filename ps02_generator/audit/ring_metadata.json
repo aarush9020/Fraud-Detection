@@ -1,0 +1,142 @@
+{
+  "seed": 42,
+  "total_applications": 5000,
+  "fraud_count": 292,
+  "fraud_rate": 0.0584,
+  "window_days": 89,
+  "benign_promo_days": [
+    "2026-09-12",
+    "2026-11-06"
+  ],
+  "camouflage_stats": {
+    "partial_links_dropped": 27,
+    "relation_camo_kiosk_links": 9,
+    "relation_camo_legit_sim_links": 8,
+    "relation_camo_legit_payout_links": 0,
+    "feature_camo_replacements": 107
+  },
+  "rings": [
+    {
+      "ring_id": "R01",
+      "attack_family": "shared_payout_account",
+      "subtype": "single_mule_short_burst",
+      "configured_size": 22,
+      "actual_size": 22,
+      "temporal_profile": "short_burst",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "22 distinct-looking applicants funneling into 1 mule payout account in a short burst, with device-level kiosk relation camouflage."
+    },
+    {
+      "ring_id": "R02",
+      "attack_family": "shared_payout_account",
+      "subtype": "dual_mule_moderate_cluster",
+      "configured_size": 34,
+      "actual_size": 34,
+      "temporal_profile": "moderate_cluster",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "34 applications splitting payouts across 2 mule accounts over 2-4 days with partial device/SIM reuse."
+    },
+    {
+      "ring_id": "R03",
+      "attack_family": "shared_payout_account",
+      "subtype": "low_and_slow_tri_account",
+      "configured_size": 30,
+      "actual_size": 30,
+      "temporal_profile": "distributed",
+      "camouflage": 0.88,
+      "relation_camo_rate": 0.25,
+      "description": "30 low-and-slow applications distributed across ~35 days using 3 rotated payout accounts and high feature camouflage."
+    },
+    {
+      "ring_id": "R04",
+      "attack_family": "device_sim_farm",
+      "subtype": "single_device_fresh_sims",
+      "configured_size": 19,
+      "actual_size": 19,
+      "temporal_profile": "short_burst",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "19 applications from 1 primary handset using fresh SIMs and a mix of mutated and distinct synthetic identities."
+    },
+    {
+      "ring_id": "R05",
+      "attack_family": "device_sim_farm",
+      "subtype": "sim_pool_rotating_devices",
+      "configured_size": 27,
+      "actual_size": 27,
+      "temporal_profile": "moderate_cluster",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "27 applications rotating 3 SIM identifiers across 12 handsets with mostly separate payout accounts."
+    },
+    {
+      "ring_id": "R06",
+      "attack_family": "device_sim_farm",
+      "subtype": "overlapping_device_sim_matrix",
+      "configured_size": 33,
+      "actual_size": 33,
+      "temporal_profile": "multi_peak",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "33 applications overlapping across 4 devices and 5 SIMs in multi-peak waves, with partial payout sharing."
+    },
+    {
+      "ring_id": "R07",
+      "attack_family": "temporal_coordinated_burst",
+      "subtype": "multi_peak_sparse_links",
+      "configured_size": 29,
+      "actual_size": 29,
+      "temporal_profile": "multi_peak",
+      "camouflage": 0.82,
+      "relation_camo_rate": 0.28,
+      "description": "29 applications firing in 3 tight synchronized waves over 40 days with sparse cross-wave entity sharing."
+    },
+    {
+      "ring_id": "R08",
+      "attack_family": "temporal_coordinated_burst",
+      "subtype": "bridged_twin_clusters",
+      "configured_size": 21,
+      "actual_size": 21,
+      "temporal_profile": "short_burst",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "21 applications in two tightly timed sub-clusters bridged by a shared payout/device entity within a single burst window."
+    },
+    {
+      "ring_id": "R09",
+      "attack_family": "multi_relational_aml_inspired",
+      "subtype": "scatter_gather_projection",
+      "configured_size": 28,
+      "actual_size": 28,
+      "temporal_profile": "moderate_cluster",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "AMLSim scatter-gather adapted to app-entity tuples: 3 seed devices fanning across 7 intermediate SIMs and gathering into 2 payout accounts."
+    },
+    {
+      "ring_id": "R10",
+      "attack_family": "multi_relational_aml_inspired",
+      "subtype": "cyclic_entity_chain",
+      "configured_size": 22,
+      "actual_size": 22,
+      "temporal_profile": "distributed",
+      "camouflage": 0.8,
+      "relation_camo_rate": 0.18,
+      "description": "AMLSim cycle adapted to app-entity bipartite graph: 22 apps form a closed loop sharing alternating device, SIM, and payout nodes (low max degree)."
+    },
+    {
+      "ring_id": "R11",
+      "attack_family": "multi_relational_aml_inspired",
+      "subtype": "gather_scatter_bipartite",
+      "configured_size": 27,
+      "actual_size": 27,
+      "temporal_profile": "multi_peak",
+      "camouflage": 0.72,
+      "relation_camo_rate": 0.18,
+      "description": "AMLSim gather-scatter / stacked bipartite adapted to app-entity edges: multiple seed SIMs converge on shared payouts and scatter across devices."
+    }
+  ],
+  "note": "INTERNAL AUDIT ONLY. Must never be exposed to a fraud detector during scoring."
+}
