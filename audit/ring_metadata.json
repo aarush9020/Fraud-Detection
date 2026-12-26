@@ -1,0 +1,153 @@
+{
+  "seed": 42,
+  "total_applications": 5000,
+  "fraud_count": 260,
+  "fraud_rate": 0.052,
+  "window_days": 89,
+  "benign_promo_days": [
+    "2026-09-12",
+    "2026-11-06"
+  ],
+  "camouflage_stats": {
+    "partial_links_dropped": 0,
+    "relation_camo_kiosk_links": 14,
+    "relation_camo_legit_sim_links": 2,
+    "relation_camo_legit_payout_links": 8,
+    "feature_camo_replacements": 94
+  },
+  "rings": [
+    {
+      "ring_id": "R01",
+      "attack_family": "shared_payout_account",
+      "subtype": "compact_mule_funnel",
+      "configured_size": 18,
+      "actual_size": 18,
+      "temporal_profile": "short_burst",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.12,
+      "description": "18 applicants funneling into 3 bridged mule accounts (6 per account) in a short burst."
+    },
+    {
+      "ring_id": "R02",
+      "attack_family": "shared_payout_account",
+      "subtype": "low_degree_payout_chain",
+      "configured_size": 27,
+      "actual_size": 27,
+      "temporal_profile": "moderate_cluster",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.12,
+      "description": "27 apps keeping payout degree strictly <= 3 (9 mule accounts x 3 apps), linked via alternating device/fuzzy bridges."
+    },
+    {
+      "ring_id": "R03",
+      "attack_family": "shared_payout_account",
+      "subtype": "low_and_slow_tri_account",
+      "configured_size": 24,
+      "actual_size": 24,
+      "temporal_profile": "distributed",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.88,
+      "relation_camo_rate": 0.16,
+      "description": "24 low-and-slow apps over 35 days with payout degree <= 3 bridged across time."
+    },
+    {
+      "ring_id": "R04",
+      "attack_family": "device_sim_farm",
+      "subtype": "single_device_fresh_sims",
+      "configured_size": 16,
+      "actual_size": 16,
+      "temporal_profile": "short_burst",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.12,
+      "description": "16 apps across 2 farm handsets rotating fresh SIMs and mutated identities."
+    },
+    {
+      "ring_id": "R05",
+      "attack_family": "device_sim_farm",
+      "subtype": "low_degree_sim_chain",
+      "configured_size": 27,
+      "actual_size": 27,
+      "temporal_profile": "moderate_cluster",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.12,
+      "description": "27 apps keeping both device and SIM degree <= 3 in a staggered device-SIM relay chain."
+    },
+    {
+      "ring_id": "R06",
+      "attack_family": "device_sim_farm",
+      "subtype": "small_sim_ring",
+      "configured_size": 9,
+      "actual_size": 9,
+      "temporal_profile": "moderate_cluster",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.12,
+      "description": "Small hard-to-catch ring (9 apps) keeping SIM degree <= 3 over 4 days."
+    },
+    {
+      "ring_id": "R07",
+      "attack_family": "temporal_coordinated_burst",
+      "subtype": "spike_drop_lockstep",
+      "configured_size": 30,
+      "actual_size": 30,
+      "temporal_profile": "spike_drop",
+      "hidden_lockstep_count": 6,
+      "camouflage": 0.8,
+      "relation_camo_rate": 0.1,
+      "description": "30 apps in HoloScope spike-and-drop waves (6 members share zero entities, linked only by lockstep timing/PIN/fuzzy ID)."
+    },
+    {
+      "ring_id": "R08",
+      "attack_family": "temporal_coordinated_burst",
+      "subtype": "bridged_twin_clusters",
+      "configured_size": 24,
+      "actual_size": 24,
+      "temporal_profile": "multi_peak",
+      "hidden_lockstep_count": 4,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.12,
+      "description": "24 apps in multi-peak twin waves with payout/device degree <= 3 and 4 zero-entity lockstep members."
+    },
+    {
+      "ring_id": "R09",
+      "attack_family": "multi_relational_aml_inspired",
+      "subtype": "cyclic_entity_chain",
+      "configured_size": 30,
+      "actual_size": 30,
+      "temporal_profile": "distributed",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.82,
+      "relation_camo_rate": 0.12,
+      "description": "AMLSim-inspired closed cyclic chain: 30 apps where every entity has degree strictly 2 (no hub)."
+    },
+    {
+      "ring_id": "R10",
+      "attack_family": "multi_relational_aml_inspired",
+      "subtype": "scatter_gather_low_deg",
+      "configured_size": 25,
+      "actual_size": 25,
+      "temporal_profile": "moderate_cluster",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.12,
+      "description": "AMLSim scatter-gather chain keeping entity degrees <= 3 across device, SIM, and payout layers."
+    },
+    {
+      "ring_id": "R11",
+      "attack_family": "identity_camouflage",
+      "subtype": "identity_clone_burst",
+      "configured_size": 30,
+      "actual_size": 30,
+      "temporal_profile": "short_burst",
+      "hidden_lockstep_count": 30,
+      "camouflage": 0.85,
+      "relation_camo_rate": 0.0,
+      "description": "Zero exact ID reuse: 30 apps with fresh device/SIM/payout linked by fuzzy name/DOB clones + tight burst + PIN."
+    }
+  ],
+  "note": "INTERNAL AUDIT ONLY. Must never be exposed to a fraud detector during scoring."
+}

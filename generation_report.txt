@@ -1,0 +1,84 @@
+==============================================================================
+PS-02 SYNTHETIC LOAN APPLICATION & FRAUD-RING GENERATION REPORT
+==============================================================================
+Seed: 42 | Apps: 5000 | Fraud: 260 (5.20%) | Rings: 11
+Overall Validation Status: PASSED (21/21 checks passed)
+
+--- 1. VALIDATION CHECKS ---
+[PASS] apps_exact_header: columns=['application_id', 'ts', 'name', 'dob', 'pin_code', 'device_id', 'sim_hash', 'payout_account_hash', 'ifsc', 'amount', 'channel']
+[PASS] labels_exact_header: columns=['application_id', 'ring_id']
+[PASS] no_label_leakage_columns: suspicious_cols=[]
+[PASS] exact_application_count: actual=5000, expected=5000
+[PASS] application_id_unique_valid: duplicates=0, invalid_format=0
+[PASS] required_fields_complete: total_empty=0
+[PASS] valid_field_formats: bad_ts=0, bad_dob=0, bad_pin=0, bad_ifsc=0, bad_amt=0, bad_ch=0
+[PASS] ts_within_90_days: min=2026-09-01T00:12:50, max=2026-11-29T20:25:08, span_days=89
+[PASS] labels_referential_integrity: dups=0, orphans=0, empty_ring=0
+[PASS] fraud_prevalence_2_to_10_pct: 260/5000 (5.20%)
+[PASS] min_3_rings: rings=11
+[PASS] testcases_readme_limits: words=226, attack_family_lines=5
+[PASS] min_2_attack_families: meta_families=5, readme_families=5
+[PASS] fraud_rings_structurally_connected: all_11_rings_verified
+[PASS] one_ifsc_per_payout_account: max_ifsc_per_payout=1
+[PASS] legitimate_entity_reuse_present: legit_only_shared_entities=358, mixed_shared_entities=19
+[PASS] temporal_overlap_present: fraud_days_overlapping_legit=100.0%, shared_hours=24/24
+[PASS] no_id_order_shortcut: app_id_num_auc=0.5207
+[PASS] no_single_tabular_feature_shortcut: max_numeric_auc=0.5833
+[PASS] sdmetrics_nongraph_classifier_near_random: nongraph_lr_cv_auc=0.5919
+[PASS] naive_shared_rule_has_real_fpr: deg>=2 FPR=13.48%, precision=0.257
+
+--- 2. ENTITY COUNTS & DEGREE DISTRIBUTIONS ---
+device | unique=4585 | shared=216 ( 4.7%) | mean_deg=1.091 max_deg=11 | legit_only_shared=161 fraud_only_shared=46 mixed= 9
+sim    | unique=4832 | shared=133 ( 2.8%) | mean_deg=1.035 max_deg= 3 | legit_only_shared= 84 fraud_only_shared=47 mixed= 2
+payout | unique=4785 | shared=159 ( 3.3%) | mean_deg=1.045 max_deg= 6 | legit_only_shared=113 fraud_only_shared=38 mixed= 8
+
+--- 3. CONNECTED COMPONENTS (APPLICATION-ENTITY BIPARTITE GRAPH) ---
+Total components: 4388 (singletons: 4140, multi-app: 248)
+Apps in multi-app components: 860 (17.2%)
+Largest 10 component sizes (app counts): [80, 31, 29, 25, 23, 20, 13, 12, 11, 11]
+
+--- 4. ATTACK FAMILY DISTRIBUTION ---
+  device_sim_farm                 : 3 rings,  52 members (R04, R05, R06)
+  identity_camouflage             : 1 rings,  30 members (R11)
+  multi_relational_aml_inspired   : 2 rings,  55 members (R09, R10)
+  shared_payout_account           : 3 rings,  69 members (R01, R02, R03)
+  temporal_coordinated_burst      : 2 rings,  54 members (R07, R08)
+
+--- 5. PER-RING STRUCTURAL VERIFICATION ---
+  R01 (shared_payout_account         | compact_mule_funnel            | short_burst     ): n=18, D=16(sh: 2), S=18(sh: 0), P= 3(sh: 3), edges= 47, comps=[18], ext_nbrs=18
+  R02 (shared_payout_account         | low_degree_payout_chain        | moderate_cluster): n=27, D=26(sh: 1), S=27(sh: 0), P= 9(sh: 9), edges= 28, comps=[6, 3, 3, 3, 3, 3, 3, 3], ext_nbrs=57
+  R03 (shared_payout_account         | low_and_slow_tri_account       | distributed     ): n=24, D=24(sh: 0), S=24(sh: 0), P= 8(sh: 8), edges= 24, comps=[3, 3, 3, 3, 3, 3, 3, 3], ext_nbrs=24
+  R04 (device_sim_farm               | single_device_fresh_sims       | short_burst     ): n=16, D= 2(sh: 2), S=15(sh: 1), P=16(sh: 0), edges= 57, comps=[16], ext_nbrs=4
+  R05 (device_sim_farm               | low_degree_sim_chain           | moderate_cluster): n=27, D= 9(sh: 9), S= 9(sh: 9), P=27(sh: 0), edges= 45, comps=[27], ext_nbrs=2
+  R06 (device_sim_farm               | small_sim_ring                 | moderate_cluster): n= 9, D= 9(sh: 0), S= 3(sh: 3), P= 9(sh: 0), edges=  9, comps=[3, 3, 3], ext_nbrs=2
+  R07 (temporal_coordinated_burst    | spike_drop_lockstep            | spike_drop      ): n=30, D=14(sh: 8), S=14(sh: 8), P=30(sh: 0), edges= 40, comps=[24, 1, 1, 1, 1, 1, 1], ext_nbrs=15
+  R08 (temporal_coordinated_burst    | bridged_twin_clusters          | multi_peak      ): n=24, D=11(sh: 7), S=11(sh: 7), P=24(sh: 0), edges= 32, comps=[20, 1, 1, 1, 1], ext_nbrs=3
+  R09 (multi_relational_aml_inspired | cyclic_entity_chain            | distributed     ): n=30, D=20(sh:10), S=20(sh:10), P=20(sh:10), edges= 30, comps=[30], ext_nbrs=10
+  R10 (multi_relational_aml_inspired | scatter_gather_low_deg         | moderate_cluster): n=25, D= 9(sh: 8), S= 9(sh: 9), P= 9(sh: 8), edges= 47, comps=[25], ext_nbrs=0
+  R11 (identity_camouflage           | identity_clone_burst           | short_burst     ): n=30, D=30(sh: 0), S=30(sh: 0), P=30(sh: 0), edges=  0, comps=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], ext_nbrs=0
+
+--- 6. TEMPORAL & ATTRIBUTE OVERLAP ---
+Window: 2026-09-01T00:12:50 to 2026-11-29T20:25:08 (89 days)
+Daily volume: min=36, median=53.0, mean=55.56, max=116 (2026-11-06)
+Fraud active days: 47 | Peak fraud day: 32 (2026-10-30)
+Benign promo spike days: ['2026-09-12', '2026-11-06']
+Amount (INR) legit mean/med=12622.0/9000.0 vs fraud mean/med=12336.1/9000.0
+Age (est) legit mean=35.75 vs fraud mean=36.53
+
+--- 7. SHORTCUT & LEAKAGE AUDIT (UNIVARIATE SEPARABILITY) ---
+Numeric symmetrized AUC max(AUC, 1-AUC) (0.50 = random, 1.00 = perfect shortcut): {'app_id_num': 0.5207, 'ts_epoch': 0.5059, 'hour': 0.5833, 'dow': 0.5756, 'amount': 0.5043, 'age_est': 0.5151}
+Categorical Cramer's V (0 = independent, 1 = perfect shortcut): {'channel': 0.0112, 'bank_prefix': 0.0435, 'pin_code': 0.462}
+
+--- 8. NAIVE DEGREE-RULE DIAGNOSTICS (CONFIRMS NO TRIVIAL SOLUTION) ---
+  any_shared_entity_deg_ge_2  : precision=0.257, recall=0.850, FPR=13.48% (TP=221, FP=639)
+  any_entity_deg_ge_3         : precision=0.408, recall=0.739, FPR=5.89% (TP=192, FP=279)
+  any_entity_deg_ge_5         : precision=0.226, recall=0.177, FPR=3.33% (TP=46, FP=158)
+
+--- 9. CARE-GNN-STYLE EDGE SIMILARITY METRICS ---
+  relation=device: pair_edges=1002, label_sim_all=0.8992, label_sim_fraud_incident=0.6259, feat_sim_mean=0.2689
+  relation=sim   : pair_edges= 203, label_sim_all=0.9803, label_sim_fraud_incident=0.9658, feat_sim_mean=0.3326
+  relation=payout: pair_edges= 291, label_sim_all=0.9381, label_sim_fraud_incident=0.8784, feat_sim_mean=0.3071
+
+--- 10. CAMOUFLAGE MODIFICATIONS ---
+  {'partial_links_dropped': 0, 'relation_camo_kiosk_links': 14, 'relation_camo_legit_sim_links': 2, 'relation_camo_legit_payout_links': 8, 'feature_camo_replacements': 94}
+==============================================================================
