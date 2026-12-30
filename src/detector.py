@@ -27,7 +27,8 @@ import networkx as nx
 import numpy as np
 
 from .entity_resolution import names_fuzzy_match, norm_name_tokens
-from .graph_builder import FRAUDAR_C, REL_ALPHA, build_graph_with_context, parse_dob_ord, parse_ts_epoch
+from .graph_builder import BRANCH_MIN_APPS, FRAUDAR_C, REL_ALPHA, build_graph_with_context, parse_dob_ord, parse_ts_epoch
+from .ring_refiner import DEFAULT_POLICY, RingPolicy, refine_rings
 
 
 def fraudar_bipartite_peeling(n_apps: int, ent_groups: dict, entity_info: dict) -> np.ndarray:
@@ -199,6 +200,45 @@ HOUSEHOLD_MIN_MEDIAN_GAP_HRS = 2.0
 REPEAT_BORROWER_MIN_GAP_HRS = 72.0
 
 
+POD_MIN_COUNT = 3             # three or more look-alike pods are needed before they count as one operation
+POD_MAX_SIZE = 6
+POD_MAX_GAP_HRS = 48.0
+
+
+def _join_identifier_pods(clusters, rows, lasts, pins, ts_sec):
+    """Join small groups of strangers that each re-use the same kind of identifier in one PIN within days.
+
+    One phone used by three strangers is weak evidence. Several such phones in one PIN in the same few
+    days is a rotating device pool. Families (one surname) and single web-terminal sessions do not count.
+    """
+    fields = ("device_id", "sim_hash", "payout_account_hash")
+    buckets = defaultdict(list)
+    for idx, members in enumerate(clusters):
+        if not 3 <= len(members) <= POD_MAX_SIZE:
+            continue
+        if len({pins[i] for i in members}) != 1 or len({lasts[i] for i in members}) < 2:
+            continue
+        shared = [f for f in fields if len({rows[i][f] for i in members}) == 1]
+        unique = [f for f in fields if len({rows[i][f] for i in members}) == len(members)]
+        if len(shared) != 1 or len(unique) != 2:
+            continue
+        if shared[0] == "device_id" and all(str(rows[i]["channel"]).strip().lower() == "web" for i in members):
+            continue
+        buckets[(pins[members[0]], shared[0])].append((float(ts_sec[members].min()), float(ts_sec[members].max()), idx))
+
+    used, joined = set(), []
+    for key in sorted(buckets):
+        run = []
+        for lo, hi, idx in sorted(buckets[key]) + [(float("inf"), float("inf"), -1)]:
+            if run and lo - max(h for _, h, _ in run) > POD_MAX_GAP_HRS * 3600:
+                if len(run) >= POD_MIN_COUNT:
+                    used.update(k for _, _, k in run)
+                    joined.append(sorted(i for _, _, k in run for i in clusters[k]))
+                run = []
+            run.append((lo, hi, idx))
+    return [c for k, c in enumerate(clusters) if k not in used] + joined
+
+
 def _cluster_timing(members, ts_sec):
     """Return (span_hours, median consecutive gap hours) for a cluster."""
     t = np.sort(ts_sec[members].astype(float))
@@ -266,7 +306,7 @@ def _is_burst(members, ts_sec, pins, channels):
     return multi_pin or os_conflict or size >= 4
 
 
-def extract_v4_features_and_rings(rows):
+def extract_v4_features_and_rings(rows, policy: RingPolicy = DEFAULT_POLICY):
     """Run V4 detector pipeline and return (scores, ring_ids, feature_matrix, feature_names, ring_explanations)."""
     n = len(rows)
     if n == 0:
@@ -297,6 +337,8 @@ def extract_v4_features_and_rings(rows):
     # 3. Ring-merging pass for fragmented fuzzy/lockstep pods
     ifscs = [str(r["ifsc"]) for r in rows]
     clusters = _merge_fragmented_rings(raw_clusters, features, pins, ts_sec, ifscs)
+    clusters = _join_identifier_pods(clusters, rows, lasts, pins, ts_sec)
+    branch_nodes = aux["branch_burst_nodes"]
     name_toks = [norm_name_tokens(r["name"]) for r in rows]
     channels = [str(r["channel"]) for r in rows]
 
@@ -388,6 +430,10 @@ def extract_v4_features_and_rings(rows):
                 c_score = max(c_score, 0.34 + 0.02 * min(size - 3, 5))
                 is_ring = True
 
+            if sum(1 for i in members if i in branch_nodes) >= max(BRANCH_MIN_APPS, 0.5 * size):
+                c_score = max(c_score, 0.34)
+                is_ring = True
+
         if is_ring:
             ring_counter += 1
             rid = f"R{ring_counter:04d}"
@@ -405,7 +451,9 @@ def extract_v4_features_and_rings(rows):
             if u_dev < size:
                 reasons.append(f"Shared handsets: {size} applications originate from {u_dev} device(s).")
             if fuzzy_nodes >= 2:
-                reasons.append(f"Fuzzy identity mutations: {fuzzy_nodes} applications match closely on name + DOB within the same PIN.")
+                reasons.append(f"Fuzzy identity mutations: {fuzzy_nodes} applications match closely on name + DOB.")
+            if any(i in branch_nodes for i in members):
+                reasons.append("Bank-branch burst: unusually many applications paid to one branch within 3 hours.")
             if span_days <= 1.0:
                 reasons.append(f"Tight coordinated burst: all {size} applications arrived within {span_days * 24:.1f} hours.")
             ring_explanations.append({
@@ -459,12 +507,15 @@ def extract_v4_features_and_rings(rows):
             f["fraudar_score"], cluster_size_arr[i], cluster_score_arr[i], cluster_span_arr[i], cluster_rel_arr[i],
         ]
 
+    # 5. Ring-membership refinement (changes ring_id only; scores above are final)
+    ring_ids, ring_explanations = refine_rings(rows, graph, ring_explanations, policy)
+
     return scores.tolist(), ring_ids, X, feat_names, ring_explanations
 
 
-def score_applications(rows):
+def score_applications(rows, policy: RingPolicy = DEFAULT_POLICY):
     """Official PS-02 entry point used by run.py."""
-    scores, ring_ids, _, _, _ = extract_v4_features_and_rings(rows)
+    scores, ring_ids, _, _, _ = extract_v4_features_and_rings(rows, policy)
     return scores, ring_ids
 
 

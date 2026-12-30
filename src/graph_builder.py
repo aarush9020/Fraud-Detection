@@ -36,6 +36,73 @@ REL_ALPHA = {
 }
 
 
+# Same person re-using a name and date of birth from a different PIN code.
+CLONE_MAX_DOB_GAP_DAYS = 3
+CLONE_MAX_TIME_GAP_DAYS = 14.0
+CLONE_MIN_GROUP = 3
+
+# Unusually many applications paid to one bank branch in a short time, relative to that branch's own rate.
+BRANCH_WINDOW_HRS = 3.0
+BRANCH_MIN_APPS = 5
+BRANCH_MAX_P_VALUE = 1e-6
+
+
+def _poisson_tail(k: int, mean: float) -> float:
+    """P(X >= k) for a Poisson variable."""
+    term = math.exp(-mean)
+    below = 0.0
+    for i in range(k):
+        below += term
+        term *= mean / (i + 1)
+    return max(0.0, 1.0 - below)
+
+
+def find_branch_bursts(ifscs, ts_sec):
+    """Groups of applications to one IFSC that arrive far faster than that branch's normal rate."""
+    by_branch = defaultdict(list)
+    for i, code in enumerate(ifscs):
+        by_branch[code].append(i)
+    total_hrs = max(24.0, float(ts_sec.max() - ts_sec.min()) / 3600.0) if len(ts_sec) else 24.0
+    bursts = []
+    for code in sorted(by_branch):
+        idx = sorted(by_branch[code], key=lambda i: ts_sec[i])
+        start = 0
+        while start + BRANCH_MIN_APPS <= len(idx):
+            end = start
+            while end < len(idx) and ts_sec[idx[end]] - ts_sec[idx[start]] <= BRANCH_WINDOW_HRS * 3600:
+                end += 1
+            size = end - start
+            # Expected count from the rest of this branch's traffic, tripled for busy hours and days.
+            mean = 3.0 * (len(idx) - size + 1) * BRANCH_WINDOW_HRS / total_hrs
+            if size >= BRANCH_MIN_APPS and _poisson_tail(size, mean) <= BRANCH_MAX_P_VALUE:
+                bursts.append(idx[start:end])
+                start = end
+            else:
+                start += 1
+    return bursts
+
+
+def find_cross_pin_clones(firsts, lasts, dob_ord, pins, payouts, ts_sec, same_pin_links):
+    """Pairs with near-identical name and date of birth but different PINs, kept only inside groups of 3+."""
+    order = sorted(range(len(pins)), key=lambda i: (int(dob_ord[i]), i))
+    pairs = []
+    for a, i in enumerate(order):
+        for j in order[a + 1:]:
+            if int(dob_ord[j]) - int(dob_ord[i]) > CLONE_MAX_DOB_GAP_DAYS:
+                break
+            if pins[i] == pins[j] or abs(ts_sec[i] - ts_sec[j]) > CLONE_MAX_TIME_GAP_DAYS * 86400:
+                continue
+            if payouts[i] == payouts[j] and abs(ts_sec[i] - ts_sec[j]) >= 72 * 3600:
+                continue
+            if names_fuzzy_match(firsts[i], lasts[i], firsts[j], lasts[j]) >= 0.80:
+                pairs.append((min(i, j), max(i, j)))
+    groups = nx.Graph()
+    groups.add_edges_from(pairs)
+    groups.add_edges_from(p for p in same_pin_links if p[0] in groups or p[1] in groups)
+    big = set().union(*(c for c in nx.connected_components(groups) if len(c) >= CLONE_MIN_GROUP))
+    return [p for p in pairs if p[0] in big]
+
+
 def parse_ts_epoch(ts_str: str) -> float:
     return dt.datetime.fromisoformat(str(ts_str).replace("Z", "+00:00")).replace(tzinfo=None).timestamp()
 
@@ -54,6 +121,7 @@ def build_graph_with_context(rows):
             "ts_sec": np.array([], dtype=float),
             "dob_ord": np.array([], dtype=int),
             "lasts": [], "pins": [], "channels": [], "entity_info": {}, "ent_groups": {},
+            "branch_burst_nodes": set(),
         }
 
     ts_sec = np.array([parse_ts_epoch(r["ts"]) for r in rows], dtype=float)
@@ -218,6 +286,7 @@ def build_graph_with_context(rows):
     for i, p in enumerate(pins):
         by_pin[p].append(i)
 
+    same_pin_links = []
     for pin, idxs in by_pin.items():
         if len(idxs) < 2:
             continue
@@ -244,6 +313,25 @@ def build_graph_with_context(rows):
                     pair_w[key] += fw
                     features[i]["fuzzy_deg"] += 1
                     features[j]["fuzzy_deg"] += 1
+                    same_pin_links.append(key)
+
+    payouts = [str(r["payout_account_hash"]) for r in rows]
+    for i, j in find_cross_pin_clones(firsts, lasts, dob_ord, pins, payouts, ts_sec, same_pin_links):
+        pair_rels[(i, j)].add("fuzzy_identity")
+        pair_w[(i, j)] += 1.0
+        features[i]["fuzzy_deg"] += 1
+        features[j]["fuzzy_deg"] += 1
+
+    branch_burst_nodes = set()
+    for burst in find_branch_bursts([str(r["ifsc"]).strip() for r in rows], ts_sec):
+        # A burst of one account's own applications is already covered by the payout link.
+        if len({payouts[i] for i in burst}) < BRANCH_MIN_APPS:
+            continue
+        branch_burst_nodes.update(burst)
+        for a, b in zip(burst, burst[1:]):
+            key = (min(a, b), max(a, b))
+            pair_rels[key].add("branch_burst")
+            pair_w[key] += 1.0
 
     # Add weighted temporal edges & populate Module 2 temporal neighborhood features
     node_rel_sets = [set() for _ in range(n)]
@@ -280,6 +368,7 @@ def build_graph_with_context(rows):
     aux = {
         "ts_sec": ts_sec, "dob_ord": dob_ord, "lasts": lasts,
         "pins": pins, "channels": channels, "entity_info": entity_info, "ent_groups": ent_groups,
+        "branch_burst_nodes": branch_burst_nodes,
     }
     return graph, features, aux
 

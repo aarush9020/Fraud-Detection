@@ -1,104 +1,222 @@
 #!/usr/bin/env python3
-"""Build a standalone, zero-dependency HTML Analyst 'Ring View' (ring_view.html).
+"""Build ring_view.html: one offline page an analyst with no graph training can read in 30 seconds.
 
-Reads applications.csv and runs the V4 detector to generate a single-screen interactive
-triage dashboard designed to be understood by a non-expert in under 30 seconds.
+Each flagged group opens with one sentence saying why it is suspicious, then the picture, the timeline and the next check.
 
-Usage:
-    python scripts/build_ring_view.py --input testcases/applications.csv --output ring_view.html
+Usage: python scripts/build_ring_view.py --input testcases/applications.csv --output ring_view.html
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import json
 import math
-from pathlib import Path
 import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import networkx as nx
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.detector import extract_v4_features_and_rings
+from src.detector import extract_v4_features_and_rings  # noqa: E402
+from src.graph_builder import build_graph_with_context  # noqa: E402
+
+KINDS = {
+    # field: (type, singular, plural, weight when choosing the headline)
+    "payout_account_hash": ("payout", "bank account", "bank accounts", 3.0),
+    "sim_hash": ("sim", "mobile number", "mobile numbers", 2.0),
+    "device_id": ("device", "phone or computer", "phones or computers", 1.6),
+}
+NEXT_CHECK = {
+    "payout": "Ask the bank whose name is on the shared account. It should match the borrower.",
+    "sim": "Call the shared number and ask for each borrower by name.",
+    "device": "Ask each borrower for a live selfie from their own phone.",
+    "person": "Compare the ID documents. Small spelling and birth-date changes suggest one person.",
+    "chain": "Start with the most-shared account, phone or number, and check those borrowers first.",
+    "branch": "Ask the bank branch whether these accounts were opened together.",
+}
 
 
-def build_ring_payloads(rows, scores, ring_ids, explanations):
+def rupees(amount: int) -> str:
+    """Indian digit grouping: 475521 -> ₹4,75,521."""
+    s = str(int(amount))
+    head, tail = s[:-3], s[-3:]
+    parts = []
+    while head:
+        parts.insert(0, head[-2:])
+        head = head[:-2]
+    return "₹" + ",".join(parts + [tail])
+
+
+def duration(hours: float) -> str:
+    if hours < 1:
+        return f"{max(1, round(hours * 60))} minutes"
+    if hours < 48:
+        return f"{round(hours)} hour{'s' if round(hours) != 1 else ''}"
+    return f"{round(hours / 24)} days"
+
+
+def busiest_day(times):
+    """(count, hours) of the fullest 24-hour window."""
+    times = sorted(times)
+    best = (0, 0.0)
+    for i, start in enumerate(times):
+        inside = [t for t in times[i:] if (t - start).total_seconds() <= 86400]
+        best = max(best, (len(inside), -(inside[-1] - start).total_seconds() / 3600))
+    return best[0], -best[1]
+
+
+def explain(rows, members, clones, branch_nodes):
+    """Return (headline, reasons, next check), strongest fact first."""
+    size = len(members)
+    hubs, reused = [], []
+    for field, (kind, one, many, weight) in KINDS.items():
+        counts = Counter(rows[i][field] for i in members)
+        top = max(counts.values())
+        shared = sum(1 for c in counts.values() if c >= 2)
+        if shared:
+            reused.append((kind, one, many, shared, top))
+            hubs.append((weight * math.log(top), top, kind, one))
+    if clones:
+        top = sum(len(c) for c in clones)
+        hubs.append((2.6 * math.log(top / len(clones)), top, "person", ""))
+    in_branch = sum(1 for i in members if i in branch_nodes)
+
+    hubs = sorted((h for h in hubs if h[1] >= 5 or h[1] * 2 >= size), reverse=True)
+    if hubs:
+        _, top, kind, one = hubs[0]
+        everyone = f"All {size}" if top == size else f"{top} of these {size}"
+        headline = {
+            "payout": f"{everyone} loans would be paid into the same bank account.",
+            "sim": f"{everyone} applications use the same mobile number.",
+            "device": f"{everyone} applications were made on the same phone or computer.",
+            "person": f"{everyone} applications look like {'one person' if len(clones) == 1 else f'just {len(clones)} people'} "
+                      "using slightly different names.",
+        }[kind]
+    elif reused:
+        kind = "chain"
+        kinds = [f"{n} {one if n == 1 else many}" for _, one, many, n, _ in reused]
+        listed = kinds[0] if len(kinds) == 1 else ", ".join(kinds[:-1]) + " and " + kinds[-1]
+        headline = f"{size} applications are linked by re-using {listed}."
+    else:
+        kind = "branch" if in_branch else "person"
+        headline = (f"{in_branch} applications to one bank branch arrived almost together." if in_branch
+                    else f"{size} applications re-use near-identical names and birth dates.")
+
+    reasons = []
+    if kind == "person" and clones:
+        names = sorted({rows[i]["name"] for i in max(clones, key=lambda c: (len(c), -min(c)))})[:3]
+        reasons.append("One identity appears as " + ", ".join(names) + ".")
+    for rk, one, many, n, top in reused:
+        if hubs and rk == kind and n == 1:
+            continue
+        reasons.append(f"One {one} is used by {top} applications." if n == 1 else
+                       f"{n} {many} are each used by 2{f' to {top}' if top > 2 else ''} applications.")
+    if clones and kind != "person":
+        n = sum(len(c) for c in clones)
+        reasons.append(f"{n} applications nearly match another one on name and birth date.")
+    count, hours = busiest_day([dt.datetime.fromisoformat(rows[i]["ts"].replace("Z", "")) for i in members])
+    if count >= 3:
+        reasons.append(f"{'All' if count == size else count} arrived within {duration(hours)}.")
+    if in_branch >= 5 and kind != "branch":
+        reasons.append(f"{in_branch} are paid to one bank branch within 3 hours, far above its usual rate.")
+    if kind == "chain" and len(reasons) < 4:
+        reasons.append("Each item is shared by only a few people, which hides the link when applications are checked one by one.")
+    return headline, reasons[:4], NEXT_CHECK[kind]
+
+
+def layout(nodes, edges):
+    """Deterministic positions inside a 700 x 400 box; connected groups are packed on a grid."""
+    g = nx.Graph()
+    g.add_nodes_from(n["id"] for n in nodes)
+    g.add_edges_from((e["source"], e["target"]) for e in edges)
+    comps = sorted((sorted(c) for c in nx.connected_components(g)), key=lambda c: (-len(c), c[0]))
+    singles = [c[0] for c in comps if len(c) == 1]
+    comps = [c for c in comps if len(c) > 1]
+    pos, height = {}, 400 - (34 if singles else 0)
+    # Wide rows whose heights and widths follow the number of nodes
+    rows_, total = [], sum(math.sqrt(len(c)) for c in comps) or 1
+    per_row = total if len(comps) <= 2 else total / max(1, round(math.sqrt(len(comps) / 1.8)))
+    row, acc = [], 0.0
+    for c in comps:
+        if row and acc + math.sqrt(len(c)) / 2 > per_row:
+            rows_.append(row)
+            row, acc = [], 0.0
+        row.append(c)
+        acc += math.sqrt(len(c))
+    if row:
+        rows_.append(row)
+    row_weight = [max(math.sqrt(len(c)) for c in r) for r in rows_]
+    y0 = 0.0
+    for r, rw in zip(rows_, row_weight):
+        h = height * rw / sum(row_weight)
+        width_sum, x0 = sum(math.sqrt(len(c)) for c in r), 0.0
+        for c in r:
+            w = 700 * math.sqrt(len(c)) / width_sum
+            sub = g.subgraph(c)
+            raw = nx.kamada_kawai_layout(sub, pos=nx.circular_layout(sub)) if len(c) > 2 else nx.circular_layout(sub)
+            xs, ys = [p[0] for p in raw.values()], [p[1] for p in raw.values()]
+            for n, p in raw.items():
+                fx = (p[0] - min(xs)) / (max(xs) - min(xs)) if max(xs) - min(xs) > 1e-6 else 0.5
+                fy = (p[1] - min(ys)) / (max(ys) - min(ys)) if max(ys) - min(ys) > 1e-6 else 0.5
+                pos[n] = (x0 + 26 + fx * (w - 52), y0 + 22 + fy * (h - 52))
+            x0 += w
+        y0 += h
+    for k, n in enumerate(singles):
+        pos[n] = (700 * (k + 1) / (len(singles) + 1), 384)
+    return {n: (round(float(x), 1), round(float(y), 1)) for n, (x, y) in pos.items()}
+
+
+def build_ring_payloads(rows, scores, explanations):
+    graph, _, aux = build_graph_with_context(rows)
     payloads = []
-    for exp in sorted(explanations, key=lambda x: (-x["risk_score"], -x["size"])):
-        rid = exp["ring_id"]
-        idxs = exp["member_indices"]
-        sub_rows = [rows[i] for i in idxs]
+    for exp in sorted(explanations, key=lambda x: (-x["risk_score"], -x["size"], x["ring_id"])):
+        members = exp["member_indices"]
+        look_alike = nx.Graph((a, b) for a, b, d in graph.subgraph(members).edges(data=True)
+                              if "fuzzy_identity" in d["rel_types"])
+        clones = sorted((sorted(c) for c in nx.connected_components(look_alike)), key=lambda c: c[0])
 
-        # Collect shared entities (degree >= 2 inside this ring)
-        from collections import Counter
-        dev_c = Counter(r["device_id"] for r in sub_rows)
-        sim_c = Counter(r["sim_hash"] for r in sub_rows)
-        pay_c = Counter(r["payout_account_hash"] for r in sub_rows)
+        nodes = [{"id": f"a{i}", "type": "app", "size": 1,
+                  "detail": f"{rows[i]['application_id']}: {rows[i]['name']}, born {rows[i]['dob']}, PIN {rows[i]['pin_code']}, "
+                            f"asked for {rupees(float(rows[i]['amount']))} on {rows[i]['ts'].replace('T', ' ')[:16]}, "
+                            f"fraud score {scores[i]:.2f}"} for i in members]
+        edges, groups = [], defaultdict(list)
+        for field, (kind, one, _, _) in KINDS.items():
+            for i in members:
+                groups[(kind, one, rows[i][field])].append(i)
+        for n, c in enumerate(clones):
+            groups[("person", "look-alike identity", str(n))] = c
+        for k, ((kind, one, value), who) in enumerate(groups.items()):
+            if len(who) < 2:
+                continue
+            shown = rows[who[0]]["name"] if kind == "person" else f"…{value[-6:]}"
+            nodes.append({"id": f"e{k}", "type": kind, "size": len(who),
+                          "detail": f"{one[0].upper() + one[1:]} {shown}: linked to {len(who)} applications in this group"})
+            edges += [{"source": f"a{i}", "target": f"e{k}", "type": kind} for i in who]
+        pos = layout(nodes, edges)
+        for n in nodes:
+            n["x"], n["y"] = pos[n["id"]]
 
-        nodes = []
-        edges = []
-        ent_node_ids = {}
+        # Label the three biggest links, and never two labels on top of each other
+        placed = []
+        for n in sorted((n for n in nodes if n["type"] != "app"), key=lambda n: (-n["size"], n["id"])):
+            if len(placed) < 3 and n["size"] >= 4 and all(abs(n["x"] - x) > 95 or abs(n["y"] - y) > 24 for x, y in placed):
+                n["label"] = {"payout": "1 account", "sim": "1 mobile number", "device": "1 phone",
+                              "person": "1 person?"}[n["type"]] + f" → {n['size']} loans"
+                placed.append((n["x"], n["y"]))
 
-        def add_ent(kind, raw_val, deg):
-            key = f"{kind}:{raw_val}"
-            if key not in ent_node_ids:
-                nid = f"E_{len(ent_node_ids)}"
-                ent_node_ids[key] = nid
-                nodes.append({
-                    "id": nid,
-                    "label": f"{kind.upper()} ({deg}x)",
-                    "detail": f"{kind}: {raw_val[:12]}... (shared by {deg} apps)",
-                    "type": kind,
-                })
-            return ent_node_ids[key]
-
-        for i in idxs:
-            r = rows[i]
-            aid = r["application_id"]
-            nodes.append({
-                "id": aid,
-                "label": aid,
-                "detail": f"{aid} | {r['name']} | Rs.{r['amount']} | {r['ts']} | PIN {r['pin_code']}",
-                "type": "app",
-                "score": round(float(scores[i]), 3),
-                "ts": r["ts"],
-                "amount": int(float(r["amount"])),
-                "name": r["name"],
-                "pin": r["pin_code"],
-            })
-            if pay_c[r["payout_account_hash"]] >= 2:
-                en = add_ent("payout", r["payout_account_hash"], pay_c[r["payout_account_hash"]])
-                edges.append({"source": aid, "target": en, "type": "payout"})
-            if sim_c[r["sim_hash"]] >= 2:
-                en = add_ent("sim", r["sim_hash"], sim_c[r["sim_hash"]])
-                edges.append({"source": aid, "target": en, "type": "sim"})
-            if dev_c[r["device_id"]] >= 2:
-                en = add_ent("device", r["device_id"], dev_c[r["device_id"]])
-                edges.append({"source": aid, "target": en, "type": "device"})
-
-        # Build plain-English 1-sentence verdict
-        u_pay = len(pay_c)
-        u_dev = len(dev_c)
-        u_sim = len(sim_c)
-        span_txt = f"{exp['span_days'] * 24:.1f} hours" if exp["span_days"] < 1.5 else f"{exp['span_days']:.1f} days"
-        verdict = (
-            f"{exp['size']} applications requesting Rs.{exp['exposure_inr']:,} over {span_txt} "
-            f"using {u_dev} device(s), {u_sim} SIM(s), and {u_pay} payout account(s)."
-        )
-        timeline = sorted([{"ts": r["ts"], "aid": r["application_id"], "amt": int(float(r["amount"]))} for r in sub_rows], key=lambda x: x["ts"])
-
+        headline, reasons, check = explain(rows, members, clones, aux["branch_burst_nodes"])
+        times = sorted(dt.datetime.fromisoformat(rows[i]["ts"].replace("Z", "")) for i in members)
         payloads.append({
-            "ring_id": rid,
-            "size": exp["size"],
-            "risk_score": exp["risk_score"],
-            "exposure_inr": exp["exposure_inr"],
-            "span_txt": span_txt,
-            "verdict": verdict,
-            "reasons": exp["reasons"] or ["Coordinated multi-entity overlap detected."],
-            "nodes": nodes,
-            "edges": edges,
-            "timeline": timeline,
+            "id": exp["ring_id"], "size": exp["size"], "level": "High" if exp["risk_score"] >= 0.55 else "Medium",
+            "score": round(float(exp["risk_score"]), 2), "money": rupees(exp["exposure_inr"]),
+            "span": duration((times[-1] - times[0]).total_seconds() / 3600),
+            "headline": headline, "reasons": reasons, "check": check, "nodes": nodes, "edges": edges,
+            "times": [t.isoformat() for t in times],
         })
     return payloads
 
@@ -106,203 +224,99 @@ def build_ring_payloads(rows, scores, ring_ids, explanations):
 HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PS-02 Analyst Ring View</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring view: who is applying together?</title>
 <style>
-  :root { --bg:#0f172a; --panel:#1e293b; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --red:#ef4444; --amber:#f59e0b; --blue:#38bdf8; --green:#22c55e; }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin:0; background:var(--bg); color:var(--text); display:flex; height:100vh; overflow:hidden; }
-  aside { width:240px; background:#0b1120; border-right:1px solid var(--border); overflow-y:auto; padding:14px; }
-  aside h2 { font-size:14px; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin:0 0 10px; }
-  .ring-btn { width:100%; text-align:left; background:var(--panel); border:1px solid var(--border); color:var(--text); padding:10px; border-radius:8px; margin-bottom:8px; cursor:pointer; }
-  .ring-btn.active { border-color:var(--red); background:#291a24; }
-  .ring-btn .top { display:flex; justify-content:space-between; font-weight:600; font-size:13px; }
-  .ring-btn .sub { font-size:11px; color:var(--muted); margin-top:4px; }
-  main { flex:1; display:flex; flex-direction:column; padding:16px 20px; overflow-y:auto; gap:14px; }
-  .header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-  .badge { background:var(--red); color:#fff; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
-  .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
-  .kpi { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; }
-  .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; }
-  .kpi .val { font-size:20px; font-weight:700; margin-top:4px; }
-  .verdict { background:#172554; border:1px solid #1d4ed8; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.45; }
-  .workspace { display:grid; grid-template-columns:2fr 1fr; gap:14px; flex:1; min-height:380px; }
-  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; }
-  .card h3 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); }
-  svg { width:100%; height:100%; min-height:330px; background:#0b1120; border-radius:8px; }
-  .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); margin-top:8px; flex-wrap:wrap; }
-  .dot { display:inline-block; width:10px; height:10px; margin-right:5px; vertical-align:middle; }
-  ul.reasons { margin:4px 0 12px; padding-left:18px; font-size:13px; line-height:1.55; }
-  .timeline { background:#0b1120; border-radius:8px; padding:10px; height:90px; position:relative; margin-top:6px; }
-  .inspector { font-size:12px; color:#cbd5e1; background:#0b1120; padding:10px; border-radius:8px; margin-top:auto; min-height:46px; }
-  .actions { display:flex; gap:8px; margin-top:10px; }
-  .btn-hold { flex:1; background:var(--red); color:#fff; border:none; padding:9px; border-radius:8px; font-weight:600; cursor:pointer; }
-  .btn-ok { flex:1; background:#334155; color:#fff; border:none; padding:9px; border-radius:8px; font-weight:600; cursor:pointer; }
+  :root { --bg:#f6f7f9; --panel:#fff; --line:#d9dee5; --text:#16202c; --muted:#566273; --bad:#b3261e; --warn:#8a5a00;
+          --payout:#c62828; --sim:#1565c0; --device:#b26a00; --person:#6a3fb5; --app:#8994a3; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;
+         display:grid; grid-template-columns:270px 1fr; min-height:100vh; }
+  nav { background:var(--panel); border-right:1px solid var(--line); padding:16px 12px; height:100vh; overflow-y:auto; position:sticky; top:0; }
+  nav h2 { font-size:15px; margin:0 4px 2px; } nav p { margin:0 4px 12px; color:var(--muted); font-size:13px; }
+  nav button { display:block; width:100%; text-align:left; font:inherit; font-size:13px; color:inherit; background:none;
+               border:1px solid transparent; border-radius:8px; padding:9px 10px; cursor:pointer; }
+  nav button:hover { background:#eef1f5; } nav button[aria-current=true] { background:#fdeceb; border-color:#e9b3af; }
+  nav b { display:flex; justify-content:space-between; gap:8px; font-size:14px; } nav small { color:var(--muted); }
+  main { padding:20px 26px; max-width:1180px; }
+  .tag { display:inline-block; padding:3px 10px; border-radius:99px; font-size:13px; font-weight:600; color:#fff; background:var(--bad); }
+  .tag.Medium { background:var(--warn); } .tag.done { background:#3b4654; }
+  h1 { font-size:27px; line-height:1.25; margin:10px 0 6px; max-width:30em; }
+  .sub { margin:0 0 16px; font-size:16px; color:var(--muted); } .sub b { color:var(--text); }
+  .cols { display:grid; grid-template-columns:minmax(0,1.75fr) minmax(250px,1fr); gap:16px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  h3 { margin:0 0 8px; font-size:15px; } ul { margin:0 0 14px; padding-left:18px; } li { margin-bottom:6px; }
+  svg { width:100%; display:block; } svg g { cursor:pointer; } svg text { font-size:13px; font-weight:600; fill:var(--text); paint-order:stroke; stroke:#fff; stroke-width:4px; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:13px; color:var(--muted); }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  #detail { min-height:42px; margin:8px 0 0; font-size:13px; } .check { border-left:4px solid var(--sim); padding:2px 0 2px 10px; margin:0 0 14px; }
+  .actions { display:flex; gap:8px; } .actions button { flex:1; font:inherit; font-weight:600; padding:9px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--text); cursor:pointer; }
+  .actions .hold { background:var(--bad); border-color:var(--bad); color:#fff; } .note { font-size:12px; color:var(--muted); margin:6px 0 0; }
+  button:focus-visible, svg g:focus-visible { outline:3px solid #1565c0; outline-offset:2px; }
+  @media (max-width:900px) { body { grid-template-columns:1fr; } nav { height:auto; max-height:220px; position:static; border-right:0; border-bottom:1px solid var(--line); } .cols { grid-template-columns:1fr; } main { padding:16px; } h1 { font-size:22px; } }
 </style>
 </head>
 <body>
-<aside>
-  <h2>Flagged Rings (<span id="ring-count">0</span>)</h2>
-  <div id="ring-list"></div>
-</aside>
+<nav><h2>Suspicious groups: <span id="count"></span></h2><p>Most serious first</p><div id="list"></div></nav>
 <main>
-  <div class="header">
-    <div>
-      <strong id="ring-title" style="font-size:20px;">Ring Triage</strong>
-      <span id="risk-badge" class="badge" style="margin-left:10px;">HOLD DISBURSAL</span>
-    </div>
-    <div style="font-size:12px;color:var(--muted);">PS-02 Analyst Ring View &middot; Read in 30 seconds</div>
-  </div>
-  <div class="kpis">
-    <div class="kpi"><div class="lbl">Applications</div><div class="val" id="k-size">-</div></div>
-    <div class="kpi"><div class="lbl">Exposure Blocked</div><div class="val" id="k-exp">-</div></div>
-    <div class="kpi"><div class="lbl">Risk Score</div><div class="val" id="k-risk">-</div></div>
-    <div class="kpi"><div class="lbl">Activity Span</div><div class="val" id="k-span">-</div></div>
-  </div>
-  <div class="verdict" id="verdict-box"></div>
-  <div class="workspace">
-    <div class="card">
-      <h3>Shared-Entity Skeleton Graph (click any node to inspect)</h3>
-      <svg id="graph-svg" viewBox="0 0 680 380"></svg>
-      <div class="legend">
-        <span><span class="dot" style="background:#ef4444;transform:rotate(45deg);"></span>Shared Payout Account</span>
-        <span><span class="dot" style="background:#38bdf8;"></span>Shared SIM</span>
-        <span><span class="dot" style="background:#f59e0b;"></span>Shared Device</span>
-        <span><span class="dot" style="background:#94a3b8;border-radius:50%;"></span>Loan Application</span>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Top 3 Plain-Language Reasons</h3>
-      <ul class="reasons" id="reason-list"></ul>
-      <h3>Application Burst Timeline</h3>
-      <div class="timeline" id="timeline-box"></div>
-      <div class="inspector" id="inspector">Click any node in the graph to inspect application or shared-entity details.</div>
-      <div class="actions">
-        <button class="btn-hold" onclick="alert('Disbursal HELD for ' + currentRing.ring_id)">Hold Disbursal</button>
-        <button class="btn-ok" onclick="alert('Marked ' + currentRing.ring_id + ' for manual review')">Mark Benign</button>
-      </div>
-    </div>
+  <span class="tag" id="tag"></span>
+  <h1 id="headline"></h1>
+  <p class="sub"><b id="size"></b> asking for <b id="money"></b> in total, over <b id="span"></b>.</p>
+  <div class="cols">
+    <section>
+      <h3>What they share</h3>
+      <svg id="graph" viewBox="0 0 700 410" role="img" aria-label="Applications joined to the accounts, phones, numbers and identities they share"></svg>
+      <div class="legend"><span><i style="background:var(--app);border-radius:50%"></i>Loan application</span><span><i style="background:var(--payout)"></i>Same bank account</span><span><i style="background:var(--sim)"></i>Same mobile number</span><span><i style="background:var(--device)"></i>Same phone or computer</span><span><i style="background:var(--person)"></i>Look-alike name and birth date</span></div>
+      <p id="detail"></p>
+    </section>
+    <section>
+      <h3>Why we flagged it</h3><ul id="reasons"></ul>
+      <h3>When they applied</h3><svg id="time" viewBox="0 0 320 74" role="img" aria-label="Application times"></svg>
+      <h3 style="margin-top:12px">Check this first</h3><p class="check" id="check"></p>
+      <div class="actions"><button class="hold" id="hold">Hold these loans</button><button id="clear">Looks honest</button></div>
+      <p class="note">Demo: your choice is shown here only and is not saved.</p>
+    </section>
   </div>
 </main>
 <script>
 const RINGS = __RINGS_JSON__;
-let currentRing = RINGS[0] || null;
-document.getElementById('ring-count').textContent = RINGS.length;
-
-function renderList() {
-  const el = document.getElementById('ring-list');
-  el.innerHTML = '';
-  RINGS.forEach((r, idx) => {
-    const b = document.createElement('button');
-    b.className = 'ring-btn' + (currentRing && currentRing.ring_id === r.ring_id ? ' active' : '');
-    b.innerHTML = `<div class="top"><span>${r.ring_id}</span><span style="color:#f87171">${r.risk_score.toFixed(2)}</span></div>
-                   <div class="sub">${r.size} apps &middot; Rs.${r.exposure_inr.toLocaleString('en-IN')}</div>`;
-    b.onclick = () => { currentRing = r; renderList(); renderRing(r); };
-    el.appendChild(b);
-  });
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg', choice = {};
+let current = 0;
+function el(tag, attrs, parent) { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.appendChild(n); return n; }
+function drawList() {
+  $('list').replaceChildren(...RINGS.map((r, i) => {
+    const b = document.createElement('button'), top = document.createElement('b'), a = document.createElement('span'), m = document.createElement('span'), s = document.createElement('small');
+    a.textContent = r.size + ' applications'; m.textContent = r.money; s.textContent = r.id + ' · ' + (choice[r.id] || r.level + ' risk');
+    top.append(a, m); b.append(top, s); b.setAttribute('aria-current', i === current); b.onclick = () => { current = i; draw(); }; return b;
+  }));
 }
-
-function renderRing(r) {
-  if (!r) return;
-  document.getElementById('ring-title').textContent = r.ring_id;
-  document.getElementById('risk-badge').textContent = r.risk_score >= 0.55 ? 'HIGH RISK · HOLD DISBURSAL' : 'REVIEW CLUSTER';
-  document.getElementById('k-size').textContent = r.size;
-  document.getElementById('k-exp').textContent = 'Rs.' + r.exposure_inr.toLocaleString('en-IN');
-  document.getElementById('k-risk').textContent = r.risk_score.toFixed(3);
-  document.getElementById('k-span').textContent = r.span_txt;
-  document.getElementById('verdict-box').textContent = r.verdict;
-  document.getElementById('reason-list').innerHTML = r.reasons.map(x => `<li>${x}</li>`).join('');
-  document.getElementById('inspector').textContent = 'Click any node in the graph to inspect details.';
-
-  // Deterministic concentric layout: shared entities in inner ring, applications in outer ring
-  const svg = document.getElementById('graph-svg');
-  svg.innerHTML = '';
-  const cx = 340, cy = 190;
-  const ents = r.nodes.filter(n => n.type !== 'app');
-  const apps = r.nodes.filter(n => n.type === 'app');
-  const pos = {};
-  ents.forEach((n, i) => {
-    const ang = (2 * Math.PI * i) / Math.max(1, ents.length);
-    const rad = ents.length === 1 ? 0 : 72;
-    pos[n.id] = { x: cx + rad * Math.cos(ang), y: cy + rad * Math.sin(ang) };
-  });
-  apps.forEach((n, i) => {
-    const ang = (2 * Math.PI * i) / Math.max(1, apps.length);
-    const rad = 155;
-    pos[n.id] = { x: cx + rad * Math.cos(ang), y: cy + rad * Math.sin(ang) };
-  });
-
-  const edgeColors = { payout: '#ef4444', sim: '#38bdf8', device: '#f59e0b' };
-  r.edges.forEach(e => {
-    const p1 = pos[e.source], p2 = pos[e.target];
-    if (!p1 || !p2) return;
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y);
-    line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y);
-    line.setAttribute('stroke', edgeColors[e.type] || '#64748b');
-    line.setAttribute('stroke-opacity', '0.55');
-    line.setAttribute('stroke-width', e.type === 'payout' ? '2.2' : '1.4');
-    svg.appendChild(line);
-  });
-
+function draw() {
+  drawList(); const r = RINGS[current]; if (!r) { $('headline').textContent = 'No suspicious groups found.'; return; }
+  $('tag').textContent = choice[r.id] || r.level + ' risk'; $('tag').className = 'tag ' + (choice[r.id] ? 'done' : r.level);
+  $('headline').textContent = r.headline; $('size').textContent = r.size + ' applications'; $('money').textContent = r.money; $('span').textContent = r.span; $('check').textContent = r.check;
+  $('reasons').replaceChildren(...r.reasons.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
+  $('detail').textContent = 'Select any dot or square for details.';
+  const g = $('graph'); g.replaceChildren(); const at = Object.fromEntries(r.nodes.map(n => [n.id, n]));
+  r.edges.forEach(e => el('line', { x1: at[e.source].x, y1: at[e.source].y, x2: at[e.target].x, y2: at[e.target].y, stroke: `var(--${e.type})`, 'stroke-width': 1.6, 'stroke-opacity': .55 }, g));
   r.nodes.forEach(n => {
-    const p = pos[n.id];
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.style.cursor = 'pointer';
-    g.onclick = () => { document.getElementById('inspector').textContent = n.detail; };
-    if (n.type === 'payout') {
-      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-      poly.setAttribute('points', `${p.x},${p.y-11} ${p.x+11},${p.y} ${p.x},${p.y+11} ${p.x-11},${p.y}`);
-      poly.setAttribute('fill', '#ef4444'); poly.setAttribute('stroke', '#fff'); poly.setAttribute('stroke-width', '1.5');
-      g.appendChild(poly);
-    } else if (n.type === 'sim') {
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', p.x - 8); rect.setAttribute('y', p.y - 8); rect.setAttribute('width', 16); rect.setAttribute('height', 16);
-      rect.setAttribute('fill', '#38bdf8'); rect.setAttribute('stroke', '#fff');
-      g.appendChild(rect);
-    } else if (n.type === 'device') {
-      const tri = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-      tri.setAttribute('points', `${p.x},${p.y-10} ${p.x+10},${p.y+8} ${p.x-10},${p.y+8}`);
-      tri.setAttribute('fill', '#f59e0b'); tri.setAttribute('stroke', '#fff');
-      g.appendChild(tri);
-    } else {
-      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', '6');
-      c.setAttribute('fill', '#94a3b8'); c.setAttribute('stroke', '#0f172a');
-      g.appendChild(c);
-    }
-    if (n.type !== 'app') {
-      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      txt.setAttribute('x', p.x); txt.setAttribute('y', p.y + 22);
-      txt.setAttribute('text-anchor', 'middle'); txt.setAttribute('fill', '#e2e8f0'); txt.setAttribute('font-size', '10');
-      txt.textContent = n.label;
-      g.appendChild(txt);
-    }
-    svg.appendChild(g);
+    const k = el('g', { tabindex: 0, role: 'button', 'aria-label': n.detail }, g), s = Math.min(26, 11 + n.size * 1.2);
+    if (n.type === 'app') el('circle', { cx: n.x, cy: n.y, r: 6, fill: 'var(--app)', stroke: '#fff', 'stroke-width': 1.5 }, k);
+    else el('rect', { x: n.x - s / 2, y: n.y - s / 2, width: s, height: s, rx: 4, fill: `var(--${n.type})`, stroke: '#fff', 'stroke-width': 1.5 }, k);
+    k.onclick = k.onfocus = () => { $('detail').textContent = n.detail; };
   });
-
-  // Render timeline strip
-  const tl = document.getElementById('timeline-box');
-  tl.innerHTML = '';
-  const times = r.timeline.map(x => new Date(x.ts).getTime());
-  const tMin = Math.min(...times), tMax = Math.max(...times);
-  const span = Math.max(1, tMax - tMin);
-  r.timeline.forEach((item, i) => {
-    const pct = 4 + 92 * ((times[i] - tMin) / span);
-    const dot = document.createElement('div');
-    dot.title = `${item.aid} | ${item.ts} | Rs.${item.amt}`;
-    dot.style.cssText = `position:absolute;left:${pct}%;top:${22 + (i % 4) * 14}px;width:8px;height:8px;border-radius:50%;background:#f87171;`;
-    tl.appendChild(dot);
-  });
-  const axis = document.createElement('div');
-  axis.style.cssText = 'position:absolute;bottom:4px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;';
-  axis.innerHTML = `<span>${r.timeline[0].ts.slice(0,16)}</span><span>${r.timeline[r.timeline.length-1].ts.slice(0,16)}</span>`;
-  tl.appendChild(axis);
+  r.nodes.filter(n => n.label).forEach(n => { const t = el('text', { x: Math.max(75, Math.min(625, n.x)), y: Math.min(404, n.y + 30), 'text-anchor': 'middle' }, g); t.textContent = n.label; });
+  const tl = $('time'); tl.replaceChildren(); const ms = r.times.map(t => +new Date(t)), lo = ms[0], width = Math.max(1, ms[ms.length - 1] - lo), bins = {};
+  el('line', { x1: 8, x2: 312, y1: 54, y2: 54, stroke: 'var(--line)' }, tl);
+  ms.forEach(t => { const b = Math.round((t - lo) / width * 38); bins[b] = (bins[b] || 0) + 1; }); const tall = Math.max(...Object.values(bins));
+  Object.entries(bins).forEach(([b, n]) => el('rect', { x: 8 + b * 7.8, y: 54 - 44 * n / tall, width: 6, height: 44 * n / tall, rx: 1, fill: 'var(--bad)' }, tl));
+  const fmt = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  [[8, 'start', ms[0]], [312, 'end', ms[ms.length - 1]]].forEach(([x, a, t]) => { const n = el('text', { x, y: 70, 'text-anchor': a, style: 'font-size:11px;font-weight:400' }, tl); n.textContent = fmt(t); });
 }
-
-renderList();
-if (currentRing) renderRing(currentRing);
+$('count').textContent = RINGS.length;
+$('hold').onclick = () => { choice[RINGS[current].id] = 'Held'; draw(); }; $('clear').onclick = () => { choice[RINGS[current].id] = 'Marked honest'; draw(); };
+if (location.hash) current = Math.max(0, RINGS.findIndex(r => r.id === location.hash.slice(1)));
+draw();
 </script>
 </body>
 </html>
@@ -314,15 +328,16 @@ def main():
     ap.add_argument("--input", default="testcases/applications.csv")
     ap.add_argument("--output", default="ring_view.html")
     args = ap.parse_args()
-
     with open(args.input, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-
-    scores, ring_ids, _, _, explanations = extract_v4_features_and_rings(rows)
-    payloads = build_ring_payloads(rows, scores, ring_ids, explanations)
-    html = HTML_TEMPLATE.replace("__RINGS_JSON__", json.dumps(payloads))
-    Path(args.output).write_text(html, encoding="utf-8")
-    print(f"Wrote {args.output} with {len(payloads)} interactive rings.")
+    scores, _, _, _, explanations = extract_v4_features_and_rings(rows)
+    payloads = build_ring_payloads(rows, scores, explanations)
+    # "<" is escaped so that a name in the data can never end the script block
+    data = json.dumps(payloads, ensure_ascii=False).replace("<", "\\u003c")
+    Path(args.output).write_text(HTML_TEMPLATE.replace("__RINGS_JSON__", data), encoding="utf-8", newline="\n")
+    print(f"Wrote {args.output} with {len(payloads)} groups.")
+    for p in payloads:
+        print(f"  {p['id']} {p['size']:3d} {p['level']:6s} {p['headline']} | {' '.join(p['reasons'])}")
 
 
 if __name__ == "__main__":

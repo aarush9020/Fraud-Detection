@@ -219,6 +219,20 @@ class FraudRingGenerator:
                     ifsc_override=ifsc_ov, pin_override=shared_pin, member_idx=i,
                 )
                 recs.append(self._emit_record(spec, prof, self._temp.format_ts(timestamps[i]), dev_id, sim_id, pay_id))
+        elif spec.subtype == "rotating_phone_pool":
+            # Each phone serves three consecutive applicants, so no phone is busier than a family phone
+            devs = [self._em.create_entity("device", origin="fraud_ring", owner_ring_id=spec.ring_id)
+                    for _ in range(max(3, spec.shared_device_count))]
+            for i in range(spec.size):
+                sim_id = self._em.create_entity("sim", origin="fraud_ring", owner_ring_id=spec.ring_id)
+                pay_id, ifsc_ov = self._mint_payout(spec.ring_id, pin_code=shared_pin)
+                prof = self._build_profile(
+                    camo, anchor_city, spec.city_concentration,
+                    base_identities=templates, mutation_rate=spec.identity_mutation_rate,
+                    ifsc_override=ifsc_ov, pin_override=shared_pin, member_idx=i,
+                )
+                recs.append(self._emit_record(spec, prof, self._temp.format_ts(timestamps[i]),
+                                              devs[(i // 3) % len(devs)], sim_id, pay_id))
         elif spec.subtype == "small_sim_ring":
             n_sims = max(2, spec.shared_sim_count)
             sims = [self._em.create_entity("sim", origin="fraud_ring", owner_ring_id=spec.ring_id) for _ in range(n_sims)]
@@ -327,22 +341,27 @@ class FraudRingGenerator:
         return recs
 
     def _gen_identity_camouflage(self, spec: RingSpec) -> List[InternalApplicationRecord]:
-        """Zero exact ID reuse: all members hidden from exact-ID graphs; linked by fuzzy name/DOB + PIN + burst."""
+        """Zero exact ID reuse: all members hidden from exact-ID graphs; linked by fuzzy name/DOB + PIN + burst.
+
+        The pin_hopping_identity subtype also changes PIN every time, leaving only name, birth date and timing.
+        """
+        hop = spec.subtype == "pin_hopping_identity"
         camo = spec.camouflage_override if spec.camouflage_override is not None else self._cfg.feature_camouflage_strength
         timestamps = self._temp.sample_ring_timestamps(spec.size, spec.temporal_profile)
         anchor_city = self._app.sample_city()
         shared_pin = self._app.sample_pin_for_city(anchor_city)
-        templates = self._make_templates(anchor_city, 3)
+        templates = self._make_templates(anchor_city, 1 if hop else 3)
 
         recs: List[InternalApplicationRecord] = []
         for i in range(spec.size):
             dev_id = self._em.create_entity("device", origin="fraud_ring", owner_ring_id=spec.ring_id)
             sim_id = self._em.create_entity("sim", origin="fraud_ring", owner_ring_id=spec.ring_id)
-            pay_id, ifsc_ov = self._mint_payout(spec.ring_id, pin_code=shared_pin)
+            pin = self._app.sample_pin_for_city(self._app.sample_city()) if hop else shared_pin
+            pay_id, ifsc_ov = self._mint_payout(spec.ring_id, pin_code=pin)
             prof = self._build_profile(
                 camo, anchor_city, 1.0,
                 base_identities=templates, mutation_rate=1.0,
-                ifsc_override=ifsc_ov, pin_override=shared_pin, member_idx=i,
+                ifsc_override=ifsc_ov, pin_override=pin, member_idx=i,
             )
             recs.append(self._emit_record(spec, prof, self._temp.format_ts(timestamps[i]), dev_id, sim_id, pay_id))
         return recs

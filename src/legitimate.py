@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import datetime as dt
 from typing import Dict, List, Optional
 
 import numpy as np
@@ -107,6 +108,75 @@ class LegitimateGenerator:
             monthly_income=prof.monthly_income,
             upi_id=prof.upi_id,
         )
+
+    def _add_groups(self, records, count: int, rate: float, build) -> int:
+        target, added = int(round(count * rate)), 0
+        while added < target:
+            group = build()
+            records.extend(group)
+            added += len(group)
+        return added
+
+    def _own_payout(self, prof: LatentApplicant, origin: str) -> str:
+        return self._em.create_entity("payout", origin=origin, linked_ifsc=prof.ifsc)
+
+    def _morning(self, hour_lo: int, hour_hi: int):
+        base = self._temp.sample_legit_ts()
+        return base.replace(hour=int(self._rng.integers(hour_lo, hour_hi)))
+
+    def _kiosk_session(self) -> List[InternalApplicationRecord]:
+        """An assisted-service agent files several villagers' loans in one sitting."""
+        city = self._app.sample_city()
+        pin = self._app.sample_pin_for_city(city)
+        dev = self._em.create_entity("device", origin="legit_kiosk", linked_pin=pin)
+        ts, out = self._morning(9, 15), []
+        for _ in range(int(self._rng.integers(3, 7))):
+            prof = self._app.generate(preferred_city=city, channel_override="web", assisted=True)
+            prof.pin_code = pin
+            out.append(self._make_record(prof, self._temp.format_ts(ts), dev,
+                                         self._em.create_entity("sim", origin="legit_kiosk"),
+                                         self._own_payout(prof, "legit_kiosk"), "kiosk_session"))
+            ts += dt.timedelta(minutes=int(self._rng.integers(8, 40)), seconds=int(self._rng.integers(0, 60)))
+        return out
+
+    def _family_evening(self) -> List[InternalApplicationRecord]:
+        """Relatives take turns on one phone the same evening, each with their own SIM and account."""
+        city = self._app.sample_city()
+        pin = self._app.sample_pin_for_city(city)
+        dev = self._em.create_entity("device", origin="legit_family", linked_pin=pin)
+        head = self._app.generate(preferred_city=city, channel_override="android", allow_common_pool=False)
+        surname, first_names, out = head.name.split()[-1], set(), []
+        ages = [head.age] + [int(np.clip(head.age + off, 19, 64)) for off in (-3, 23, -22, 4)]
+        ts = self._morning(18, 21)
+        for age in ages[: int(self._rng.integers(3, 6))]:
+            prof = head if not out else self._app.generate(
+                preferred_city=city, surname=surname, age_override=age,
+                channel_override="android", allow_common_pool=False)
+            while prof.name.split()[0] in first_names:
+                prof = self._app.generate(preferred_city=city, surname=surname, age_override=age,
+                                          channel_override="android", allow_common_pool=False)
+            first_names.add(prof.name.split()[0])
+            prof.pin_code = pin
+            out.append(self._make_record(prof, self._temp.format_ts(ts), dev,
+                                         self._em.create_entity("sim", origin="legit_family"),
+                                         self._own_payout(prof, "legit_family"), "family_same_evening"))
+            ts += dt.timedelta(minutes=int(self._rng.integers(6, 45)), seconds=int(self._rng.integers(0, 60)))
+        return out
+
+    def _reissued_sim(self) -> List[InternalApplicationRecord]:
+        """A mobile number passes between three unrelated people over the window."""
+        sim = self._em.create_entity("sim", origin="legit")
+        out, day = [], int(self._rng.integers(0, 15))
+        for _ in range(3):
+            prof = self._app.generate()
+            ts = self._temp.start_dt + dt.timedelta(
+                days=day, hours=int(self._rng.integers(7, 23)), minutes=int(self._rng.integers(0, 60)),
+                seconds=int(self._rng.integers(0, 60)))
+            out.append(self._make_record(prof, self._temp.format_ts(ts),
+                                         self._em.create_entity("device", origin="legit"), sim,
+                                         self._own_payout(prof, "legit"), "reissued_sim"))
+            day += int(self._rng.integers(25, 36))
+        return out
 
     def generate(self, count: int) -> List[InternalApplicationRecord]:
         records: List[InternalApplicationRecord] = []
@@ -279,7 +349,12 @@ class LegitimateGenerator:
             used += 2
             remaining -= 2
 
-        # 6. Independent solo legitimate applications
+        # 6. Honest look-alikes of fraud. Each block draws no random numbers when its rate is 0.
+        remaining -= self._add_groups(records, count, self._cfg.legit_kiosk_session_rate, self._kiosk_session)
+        remaining -= self._add_groups(records, count, self._cfg.legit_family_evening_rate, self._family_evening)
+        remaining -= self._add_groups(records, count, self._cfg.legit_reissued_sim_rate, self._reissued_sim)
+
+        # 7. Independent solo legitimate applications
         for _ in range(remaining):
             prof = self._app.generate()
             dev_id = self._em.create_entity("device", origin="legit")

@@ -65,6 +65,11 @@ class GeneratorConfig:
     legit_sim_reuse_rate: float = 0.018
     legit_multi_app_same_person_rate: float = 0.018
 
+    # Honest look-alikes of fraud (share of honest rows). 0 = off, which reproduces the earlier datasets exactly.
+    legit_kiosk_session_rate: float = 0.0    # agent files 3-6 villagers' loans on one web terminal in a morning
+    legit_family_evening_rate: float = 0.0   # 3-5 relatives apply from one phone on the same evening
+    legit_reissued_sim_rate: float = 0.0     # one mobile number held by three strangers, weeks apart
+
     feature_camouflage_strength: float = 0.78
     relation_camouflage_rate: float = 0.12
     temporal_burst_intensity: float = 1.0
@@ -120,6 +125,47 @@ class GeneratorConfig:
             raw = json.load(f)
         rings = [RingSpec(**r) for r in raw.pop("rings", [])]
         return cls(**raw, rings=rings)
+
+
+def submission_config(seed: int = 42) -> GeneratorConfig:
+    """Configuration of the submitted testcases/: the 11 default rings plus two harder ones and honest look-alikes."""
+    rings = default_rings_for_count() + [
+        RingSpec(
+            ring_id="R12",
+            attack_family="device_sim_farm",
+            subtype="rotating_phone_pool",
+            size=15,
+            temporal_profile="moderate_cluster",
+            shared_payout_count=15,
+            shared_device_count=5,
+            shared_sim_count=15,
+            camouflage_override=0.0,
+            relation_camo_rate=0.0,
+            identity_mutation_rate=0.35,
+            city_concentration=1.0,
+            description="15 apps across 5 phones used by 3 people each, fresh SIM and account every time, one PIN.",
+        ),
+        RingSpec(
+            ring_id="R13",
+            attack_family="identity_camouflage",
+            subtype="pin_hopping_identity",
+            size=12,
+            temporal_profile="moderate_cluster",
+            shared_payout_count=12,
+            shared_device_count=12,
+            shared_sim_count=12,
+            relation_camo_rate=0.0,
+            identity_mutation_rate=1.0,
+            city_concentration=0.0,
+            hidden_lockstep_count=12,
+            description="One person applying 12 times with spelling changes, a new PIN and all-new identifiers each time.",
+        ),
+    ]
+    size = sum(r.size for r in rings)
+    return GeneratorConfig(
+        seed=seed, target_fraud_rate=size / 5000, rings=rings,
+        legit_kiosk_session_rate=0.012, legit_family_evening_rate=0.008, legit_reissued_sim_rate=0.005,
+    )
 
 
 def default_rings_for_count(

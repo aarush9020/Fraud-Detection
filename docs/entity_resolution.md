@@ -15,10 +15,13 @@
      - **Indic Soundex Phonetic Code** (`Sharma`/`Sarma`) used strictly as **one weak auxiliary signal (`+0.15` to `+0.35`)** — never sufficient to merge alone, avoiding Indian phonetic false merges (e.g., `Vipin` vs. `Bipin`).
      - **DOB Proximity** (`+3.2` for <= 2d, `+1.8` for <= 7d, `+0.8` for <= 35d) + **TF-weighted PIN match**.
 
-3. **Tier 3 — Contextual Signals Only (Never Merges Alone)**
-   - Shared `pin_code`, `ifsc`, `channel`, or `amount` never merge two applications by themselves.
+   - **Across PIN codes:** the same name (similarity >= 0.80) and birth date (within 3 days) used within 14 days links two applications, but only when at least 3 applications form such a group. One chance match is never enough.
 
-4. **Cluster-level timing rules (V5, `src/detector.py`)**
-   - **Burst ring:** 3-12 linked applications whose timestamps all fall inside 3 hours, **and** at least one of: >= 2 PIN codes, both Android and iOS on one device ID, or >= 4 applications. The cluster is marked a ring with confidence >= 0.34.
-   - **Honest household:** <= 5 applications, one surname, one PIN, every application on its own SIM, median gap between consecutive applications >= 2 hours, and no same-person clone pair (fuzzy name + DOB within 35 days) closer than 72 hours. The cluster is never emitted as a ring.
-   - **Fragment merge:** two fuzzy-identity pods with the same dominant PIN merge only if their activity windows are <= 6 hours apart, or <= 72 hours apart *and* they share an IFSC branch.
+3. **Tier 3 — Contextual Signals Only (Never Merges Alone)**
+   - Shared `pin_code`, `ifsc`, `channel`, or `amount` never merge two applications by themselves. The one exception is a branch burst: 5 or more applications with different accounts at one IFSC within 3 hours, when a Poisson test against that branch's own rate gives p <= 1e-6.
+
+4. **Group-level rules (V6)**
+   - **Burst ring:** 3-12 linked applications inside 3 hours, and at least one of: 2 or more PIN codes, both Android and iOS, or 4 or more applications.
+   - **Rotating phone pool:** 3 or more groups of strangers (3-6 applications each) that share one kind of identifier, in one PIN, with gaps of 48 hours or less, are one operation.
+   - **Not listed as a ring** (their `fraud_score` is unchanged): one web terminal in one PIN where everyone has their own SIM and account, in one daytime session or spread over 12 or more days; one phone, one surname and one PIN with no look-alike identities; one SIM used by 3-4 strangers at least 20 days apart with nothing else shared.
+   - **Fragments:** look-alike groups with the same main PIN merge when their activity is within 6 hours, or within 72 hours if they share an IFSC. Small groups sharing the same kind of identifier merge within 72 hours if they share a PIN or IFSC.

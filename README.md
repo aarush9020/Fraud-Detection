@@ -10,12 +10,12 @@ python run.py --input applications.csv --output scores.csv
 ```
 
 `run.py` reads only the 11 official `applications.csv` columns. It never reads `labels.csv` or audit metadata.
-Output has one row per application: `application_id,fraud_score,ring_id`. A 5,000-row file takes about 0.1-0.3 s on a laptop CPU.
+Output has one row per application: `application_id,fraud_score,ring_id`. A 5,000-row file takes about 1-2 s on a laptop CPU, including start-up.
 
 Other entry points:
 
 ```bash
-python generate.py --config configs/default_config.json --out .            # regenerate testcases/ (byte-identical, seed 42)
+python generate.py --config configs/submission_config.json --output-dir .  # regenerate testcases/ (byte-identical, seed 42)
 python evaluate.py --applications testcases/applications.csv --labels testcases/labels.csv --scores scores.csv
 pip install -r requirements-dev.txt && python evaluate_all.py              # refresh everything in results/
 python scripts/build_ring_view.py --input testcases/applications.csv --output ring_view.html
@@ -25,46 +25,44 @@ python -m pytest -q tests
 ## What we built
 
 **Generator.** `src/` builds 5,000 synthetic Tier 2-4 applications over 89 days with Indian-shaped fields. It uses only
-data a compliant lending app may collect. Eleven rings across five attack families are embedded inside honest traffic
-that deliberately shares identifiers: family phones, kiosks, joint accounts, SIM recycling and repeat borrowers. This
-means naive "shared identifier = fraud" rules have a real false-positive cost (13.5% FPR for degree >= 2). Every
+data a compliant lending app may collect. Thirteen rings across five attack families are embedded inside honest
+traffic that deliberately shares identifiers: family phones, kiosks, joint accounts, reissued SIMs and repeat borrowers.
+A naive "shared identifier = fraud" rule would wrongly flag 16.0% of honest applicants. Every
 assumption and its public source is in `assumptions.md`; 21 leakage and schema checks are in `generation_report.txt`.
 
 **Entity resolution.** Two devices, SIMs or accounts are "the same" only on exact hash match. Two *people* are linked
-by a Fellegi-Sunter score on name (typo-tolerant, surname-frequency weighted), DOB proximity and PIN. Full rules are in
+by a Fellegi-Sunter score on name (typo-tolerant, surname-frequency weighted), DOB proximity and PIN, or by a
+near-identical name and birth date re-used 3 or more times across PINs. Full rules are in
 `docs/entity_resolution.md`.
 
-**Detector (V5, `src/detector.py`).**
-1. Build an application graph from shared device / SIM / payout identifiers plus fuzzy identity links, after suppressing
-   benign hubs (kiosks, same-person repeat loans, recycled SIMs).
-2. Score density with FRAUDAR-style weighted peeling (rare shared entities weigh more).
-3. Split large components with Louvain community detection plus a connected-component refinement pass, so every
-   predicted ring is internally connected. (`leidenalg` is used instead if installed; it is not required.)
-4. **V5 timing rules** on each candidate cluster:
-   - *Burst*: 3-12 linked applications inside 3 hours, plus a sign that one handset serves several people (several PINs,
-     Android and iOS on one device ID, or at least 4 applications). The cluster becomes a ring.
-   - *Household*: up to 5 people with one surname and one PIN, each with their own SIM, applying hours or days apart, with
-     no same-person clones closer than 72 h. The cluster is treated as benign.
-   - *Merge*: fragmented pods with the same PIN merge only if their activity windows sit within 6 h of each other, or
-     within 72 h when they also share an IFSC.
-5. The application score blends cluster confidence with local evidence. Every ring gets plain-language reasons for the
-   analyst ring view.
+**Detector (V6, `src/detector.py`).**
+1. Build a graph of applications that share a device, SIM or payout account, that re-use a near-identical name and birth
+   date (also across PIN codes), or that hit one bank branch far faster than its usual rate. Known harmless hubs are
+   skipped: spread-out kiosks, repeat borrowers and SIMs with two users far apart.
+2. Score density with FRAUDAR-style weighted peeling, so rare shared items count for more.
+3. Split large components with Louvain plus a connected-component pass. (`leidenalg` is used if installed; not required.)
+4. Join look-alike groups: small groups of strangers sharing phones in one PIN within days are one rotating phone pool.
+5. Apply timing rules: a tight burst of different people on one handset is a ring; one surname applying over days is a
+   household.
+6. Blend group confidence with local evidence into `fraud_score`.
+7. Decide ring membership (`src/ring_refiner.py`), which never changes `fraud_score`: web-kiosk sessions, family phones
+   and reissued numbers are not listed as rings, and pieces of one operation are reported together.
 
-**Ring view.** `ring_view.html` is a single offline page: the ring list, a one-sentence verdict, a shared-entity graph,
-a timeline and the top reasons.
+**Ring view.** `ring_view.html` is one offline page. Each group opens with a sentence saying why it is suspicious, then
+a picture of what is shared, when they applied, and what to check first.
 
-## Results (honest summary; details in `results/held_out_report.md`)
+## Results (details and limits in `results/held_out_report.md`)
 
-| Dataset | Independence | Baseline | V4 (previous) | V5 (shipped) |
+| Score out of 100 | How independent is it? | Starter baseline | V5 | V6 (submitted) |
 | :--- | :--- | ---: | ---: | ---: |
-| Our main generator, seed 42 | own | 49.4 | 85.2 | 90.6 |
-| Organiser 200-row sample | organiser | 100.0 | 91.7 | 100.0 |
-| Notebook generator, 5,000 rows | used to design V5 | 10.2 | 78.9 | 94.4 |
-| Blind generator, 3 seeds (mean) | blind | 50.4 | 79.0 | 87.0 |
+| Our test set (`testcases/`) | ours | 44.9 | 71.0 | 93.7 |
+| Our generator, 8 new seeds | ours | 50.3 | 88.2 | 97.0 |
+| Second generator, 4 new seeds | informed one rule | 55.0 | 86.6 | 97.1 |
+| Organiser sample, 200 rows | organiser | 100.0 | 100.0 | 100.0 |
+| Notebook generator | used to design V5 | 10.2 | 94.4 | 94.4 |
 
-The blind generator (`scripts/blind_generator.py`) was written after V5 was frozen and was scored once. It is the number
-we trust most. The main remaining weakness is honest assisted-service kiosks filing several loans in one morning: V5
-flags them as rings, which caps blind ring precision near 0.5.
+V6 has not been tested on a generator we had no contact with. Our only truly blind result is V5's 87.0 on the second
+generator before we studied it. Expect lower scores on other teams' data.
 
 ## Data, models and tools used
 
@@ -86,10 +84,12 @@ No personal or customer data is used anywhere. All names, IDs and hashes are syn
 
 ## Repository map
 
-`run.py` (entry point) · `src/` (generator, entity resolution, detector; `detector_v4.py` is a frozen copy kept for comparison) ·
-`testcases/` (our 5,000-row test set) · `testcases_sample/` (organiser sample) · `testcases_external/` (notebook-generator dataset) ·
-`scripts/` (ring view builder, blind generator, packaging check) · `results/` (per-family table, cross-generator matrix,
-multi-seed CI, held-out report) · `docs/` (entity resolution spec, research notes, demo script) · `tests/` (15 unit tests).
+`run.py` (entry point) · `src/` (generator, entity resolution, detector; `detector_v4.py` and the `*_v5_baseline.py`
+files are frozen copies for comparison) · `configs/` (`submission_config.json` builds `testcases/`; `default_config.json`
+is the earlier, easier set) · `testcases/` (our 5,000-row test set) · `testcases_sample/` (organiser sample) ·
+`testcases_external/` (notebook-generator dataset) · `scripts/` (ring view, comparisons, stress tests, second generator) ·
+`results/` (held-out report, per-family table, matrix, V5-to-V6 report) · `docs/` (entity resolution, research notes, demo
+script) · `tests/` (35 unit tests).
 
 ## Limitation
 

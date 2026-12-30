@@ -1,0 +1,4500 @@
+{
+ "main-5001": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 0.9961538461538462,
+   "ring_precision": 0.6666666666666666,
+   "ring_recall": 0.9090909090909091,
+   "true_rings": 11,
+   "predicted_rings": 15,
+   "matched_rings": 10,
+   "score": 89.2016317016317,
+   "honest_groups": 1,
+   "fragment_groups": 4,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 1,
+   "honest_apps_in_rings": 20,
+   "fraud_apps_outside_rings": 1,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0008",
+      "jaccard": 0.82,
+      "status": "matched",
+      "pieces": {
+       "R0008": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0006",
+      "jaccard": 0.77,
+      "status": "matched",
+      "pieces": {
+       "R0003": 3,
+       "R0006": 24
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0012",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0012": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0004",
+      "jaccard": 0.8,
+      "status": "matched",
+      "pieces": {
+       "R0004": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0007",
+      "jaccard": 0.87,
+      "status": "matched",
+      "pieces": {
+       "R0007": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0011": 3,
+       "R0013": 3,
+       "R0014": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0002",
+      "jaccard": 0.93,
+      "status": "matched",
+      "pieces": {
+       "R0002": 28,
+       "R0015": 1
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0003",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     },
+     {
+      "id": "R0011",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0013",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0014",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0015",
+      "size": 3,
+      "fraud_members": 1,
+      "kind": "honest",
+      "from": [
+       "R07"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 11,
+   "matched_rings": 11,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 20,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0007",
+      "jaccard": 0.82,
+      "status": "matched",
+      "pieces": {
+       "R0007": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0003",
+      "jaccard": 0.87,
+      "status": "matched",
+      "pieces": {
+       "R0003": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0011",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0011": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0004",
+      "jaccard": 0.8,
+      "status": "matched",
+      "pieces": {
+       "R0004": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0006",
+      "jaccard": 0.87,
+      "status": "matched",
+      "pieces": {
+       "R0006": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 9
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0002",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0002": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 30
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  }
+ },
+ "main-5002": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 0.9961538461538462,
+   "ring_precision": 0.7857142857142857,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 14,
+   "matched_rings": 11,
+   "score": 94.45054945054945,
+   "honest_groups": 0,
+   "fragment_groups": 3,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 21,
+   "fraud_apps_outside_rings": 1,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0003",
+      "jaccard": 0.69,
+      "status": "matched",
+      "pieces": {
+       "R0003": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0011",
+      "jaccard": 0.69,
+      "status": "matched",
+      "pieces": {
+       "R0010": 3,
+       "R0011": 18,
+       "R0013": 3
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0004",
+      "jaccard": 0.93,
+      "status": "matched",
+      "pieces": {
+       "R0004": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0014",
+      "jaccard": 0.67,
+      "status": "matched",
+      "pieces": {
+       "R0012": 3,
+       "R0014": 6
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0007",
+      "jaccard": 0.88,
+      "status": "matched",
+      "pieces": {
+       "R0007": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0006",
+      "jaccard": 0.85,
+      "status": "matched",
+      "pieces": {
+       "R0006": 23
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0010",
+      "size": 5,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0013",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 11,
+   "matched_rings": 11,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 21,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0003",
+      "jaccard": 0.69,
+      "status": "matched",
+      "pieces": {
+       "R0003": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0010",
+      "jaccard": 0.86,
+      "status": "matched",
+      "pieces": {
+       "R0010": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0004",
+      "jaccard": 0.93,
+      "status": "matched",
+      "pieces": {
+       "R0004": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 9
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0007",
+      "jaccard": 0.88,
+      "status": "matched",
+      "pieces": {
+       "R0007": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0006",
+      "jaccard": 0.89,
+      "status": "matched",
+      "pieces": {
+       "R0006": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 30
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  }
+ },
+ "main-5003": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 0.9961538461538462,
+   "ring_precision": 0.5714285714285714,
+   "ring_recall": 0.7272727272727273,
+   "true_rings": 11,
+   "predicted_rings": 14,
+   "matched_rings": 8,
+   "score": 82.27522477522479,
+   "honest_groups": 0,
+   "fragment_groups": 6,
+   "merged_groups": 1,
+   "missed_rings": 1,
+   "fragmented_rings": 2,
+   "honest_apps_in_rings": 12,
+   "fraud_apps_outside_rings": 1,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "missed",
+      "pieces": {
+       "R0002": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0001",
+      "jaccard": 0.83,
+      "status": "matched",
+      "pieces": {
+       "R0001": 24,
+       "R0014": 3
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0002": 21,
+       "R0013": 3
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0009",
+      "jaccard": 0.89,
+      "status": "matched",
+      "pieces": {
+       "R0009": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0010": 3,
+       "R0011": 3,
+       "R0012": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0006",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0006": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0005",
+      "jaccard": 0.96,
+      "status": "matched",
+      "pieces": {
+       "R0005": 23
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0003",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0003": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0002",
+      "size": 43,
+      "fraud_members": 39,
+      "kind": "fragment",
+      "from": [
+       "R01",
+       "R03"
+      ]
+     },
+     {
+      "id": "R0010",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0011",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0013",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0014",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     }
+    ],
+    "merged": [
+     "R0002"
+    ]
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.7857142857142857,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 14,
+   "matched_rings": 11,
+   "score": 94.64285714285714,
+   "honest_groups": 0,
+   "fragment_groups": 3,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 12,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0001",
+      "jaccard": 0.93,
+      "status": "matched",
+      "pieces": {
+       "R0001": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0006",
+      "jaccard": 0.62,
+      "status": "matched",
+      "pieces": {
+       "R0002": 3,
+       "R0006": 15,
+       "R0012": 3,
+       "R0014": 3
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0011",
+      "jaccard": 0.89,
+      "status": "matched",
+      "pieces": {
+       "R0011": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 9
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0007",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0007": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0003",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0003": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0002",
+      "size": 5,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 5,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0014",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  }
+ },
+ "main-5004": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.6923076923076923,
+   "ring_recall": 0.8181818181818182,
+   "true_rings": 11,
+   "predicted_rings": 13,
+   "matched_rings": 9,
+   "score": 87.76223776223776,
+   "honest_groups": 0,
+   "fragment_groups": 4,
+   "merged_groups": 1,
+   "missed_rings": 1,
+   "fragmented_rings": 1,
+   "honest_apps_in_rings": 17,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0008",
+      "jaccard": 0.82,
+      "status": "matched",
+      "pieces": {
+       "R0008": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0007",
+      "jaccard": 0.53,
+      "status": "matched",
+      "pieces": {
+       "R0007": 24,
+       "R0013": 3
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "missed",
+      "pieces": {
+       "R0007": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0005",
+      "jaccard": 0.84,
+      "status": "matched",
+      "pieces": {
+       "R0005": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0003": 3,
+       "R0011": 3,
+       "R0012": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0004",
+      "jaccard": 0.86,
+      "status": "matched",
+      "pieces": {
+       "R0004": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0006",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0006": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0003",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0011",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0013",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     }
+    ],
+    "merged": [
+     "R0007"
+    ]
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.9090909090909091,
+   "ring_recall": 0.9090909090909091,
+   "true_rings": 11,
+   "predicted_rings": 11,
+   "matched_rings": 10,
+   "score": 95.45454545454544,
+   "honest_groups": 0,
+   "fragment_groups": 1,
+   "merged_groups": 1,
+   "missed_rings": 1,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 17,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0008",
+      "jaccard": 0.82,
+      "status": "matched",
+      "pieces": {
+       "R0008": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0007",
+      "jaccard": 0.53,
+      "status": "matched",
+      "pieces": {
+       "R0007": 24,
+       "R0011": 3
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "missed",
+      "pieces": {
+       "R0007": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0005",
+      "jaccard": 0.84,
+      "status": "matched",
+      "pieces": {
+       "R0005": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 9
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0004",
+      "jaccard": 0.86,
+      "status": "matched",
+      "pieces": {
+       "R0004": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0006",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0006": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0011",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     }
+    ],
+    "merged": [
+     "R0007"
+    ]
+   }
+  }
+ },
+ "main-5005": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 0.9923076923076923,
+   "ring_precision": 0.7692307692307693,
+   "ring_recall": 0.9090909090909091,
+   "true_rings": 11,
+   "predicted_rings": 13,
+   "matched_rings": 10,
+   "score": 91.57342657342656,
+   "honest_groups": 0,
+   "fragment_groups": 3,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 1,
+   "honest_apps_in_rings": 11,
+   "fraud_apps_outside_rings": 2,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0009",
+      "jaccard": 0.9,
+      "status": "matched",
+      "pieces": {
+       "R0009": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0005",
+      "jaccard": 0.8,
+      "status": "matched",
+      "pieces": {
+       "R0005": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0003": 3,
+       "R0006": 3,
+       "R0012": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 0.85,
+      "status": "matched",
+      "pieces": {
+       "R0001": 28
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0003",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0006",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 11,
+   "matched_rings": 11,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 11,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0008",
+      "jaccard": 0.9,
+      "status": "matched",
+      "pieces": {
+       "R0008": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0005",
+      "jaccard": 0.8,
+      "status": "matched",
+      "pieces": {
+       "R0005": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 9
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 0.91,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 30
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  }
+ },
+ "main-5006": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.5882352941176471,
+   "ring_recall": 0.9090909090909091,
+   "true_rings": 11,
+   "predicted_rings": 17,
+   "matched_rings": 10,
+   "score": 87.43315508021391,
+   "honest_groups": 1,
+   "fragment_groups": 6,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 1,
+   "honest_apps_in_rings": 14,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0010",
+      "jaccard": 0.83,
+      "status": "matched",
+      "pieces": {
+       "R0010": 24,
+       "R0017": 3
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0011",
+      "jaccard": 0.64,
+      "status": "matched",
+      "pieces": {
+       "R0011": 18,
+       "R0014": 3,
+       "R0016": 3
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0015",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0015": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0002": 3,
+       "R0008": 3,
+       "R0012": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0004",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0004": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0007",
+      "jaccard": 0.96,
+      "status": "matched",
+      "pieces": {
+       "R0007": 23,
+       "R0009": 1
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0002",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0008",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0009",
+      "size": 3,
+      "fraud_members": 1,
+      "kind": "honest",
+      "from": [
+       "R08"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0014",
+      "size": 5,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0016",
+      "size": 5,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0017",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 11,
+   "matched_rings": 11,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 14,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0008",
+      "jaccard": 0.93,
+      "status": "matched",
+      "pieces": {
+       "R0008": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0009",
+      "jaccard": 0.75,
+      "status": "matched",
+      "pieces": {
+       "R0009": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 9
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0004",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0004": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0007",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0007": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 30
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  }
+ },
+ "main-5007": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 0.9961538461538462,
+   "ring_precision": 0.6470588235294118,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 17,
+   "matched_rings": 11,
+   "score": 90.9841628959276,
+   "honest_groups": 1,
+   "fragment_groups": 5,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 12,
+   "fraud_apps_outside_rings": 1,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0002",
+      "jaccard": 0.78,
+      "status": "matched",
+      "pieces": {
+       "R0002": 21,
+       "R0012": 3,
+       "R0015": 3
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0009",
+      "jaccard": 0.75,
+      "status": "matched",
+      "pieces": {
+       "R0005": 3,
+       "R0009": 18,
+       "R0017": 3
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0001",
+      "jaccard": 0.89,
+      "status": "matched",
+      "pieces": {
+       "R0001": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0013",
+      "jaccard": 0.67,
+      "status": "matched",
+      "pieces": {
+       "R0013": 6,
+       "R0016": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0010",
+      "jaccard": 0.88,
+      "status": "matched",
+      "pieces": {
+       "R0010": 28,
+       "R0014": 1
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0011",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0011": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0008",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0008": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0005",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     },
+     {
+      "id": "R0014",
+      "size": 3,
+      "fraud_members": 1,
+      "kind": "honest",
+      "from": [
+       "R07"
+      ]
+     },
+     {
+      "id": "R0015",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     },
+     {
+      "id": "R0016",
+      "size": 5,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0017",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.8461538461538461,
+   "ring_recall": 1.0,
+   "true_rings": 11,
+   "predicted_rings": 13,
+   "matched_rings": 11,
+   "score": 96.15384615384616,
+   "honest_groups": 0,
+   "fragment_groups": 2,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 12,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0002",
+      "jaccard": 0.89,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24,
+       "R0012": 3
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0001",
+      "jaccard": 0.89,
+      "status": "matched",
+      "pieces": {
+       "R0001": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0011",
+      "jaccard": 0.67,
+      "status": "matched",
+      "pieces": {
+       "R0011": 6,
+       "R0013": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0009",
+      "jaccard": 0.88,
+      "status": "matched",
+      "pieces": {
+       "R0009": 30
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0010",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0010": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": "R0008",
+      "jaccard": 0.94,
+      "status": "matched",
+      "pieces": {
+       "R0008": 30
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0012",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     },
+     {
+      "id": "R0013",
+      "size": 5,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  }
+ },
+ "main-5008": {
+  "generator": "main",
+  "old": {
+   "recall_at_2fpr": 0.9923076923076923,
+   "ring_precision": 0.47368421052631576,
+   "ring_recall": 0.8181818181818182,
+   "true_rings": 11,
+   "predicted_rings": 19,
+   "matched_rings": 9,
+   "score": 81.91203533308796,
+   "honest_groups": 1,
+   "fragment_groups": 9,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 2,
+   "honest_apps_in_rings": 18,
+   "fraud_apps_outside_rings": 2,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0012",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0012": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0003",
+      "jaccard": 0.89,
+      "status": "matched",
+      "pieces": {
+       "R0003": 24,
+       "R0010": 3
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0004",
+      "jaccard": 0.81,
+      "status": "matched",
+      "pieces": {
+       "R0004": 21,
+       "R0018": 3
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0009",
+      "jaccard": 0.8,
+      "status": "matched",
+      "pieces": {
+       "R0009": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0014",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0014": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0006": 3,
+       "R0016": 3,
+       "R0019": 3
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0011",
+      "jaccard": 0.78,
+      "status": "matched",
+      "pieces": {
+       "R0011": 25,
+       "R0017": 3
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0005": 6,
+       "R0007": 3,
+       "R0013": 9,
+       "R0015": 11,
+       "R0017": 1
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0005",
+      "size": 8,
+      "fraud_members": 6,
+      "kind": "fragment",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0006",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0007",
+      "size": 7,
+      "fraud_members": 3,
+      "kind": "honest",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0010",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R02"
+      ]
+     },
+     {
+      "id": "R0013",
+      "size": 9,
+      "fraud_members": 9,
+      "kind": "fragment",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0015",
+      "size": 11,
+      "fraud_members": 11,
+      "kind": "fragment",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0016",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     },
+     {
+      "id": "R0017",
+      "size": 6,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "R07",
+       "R09"
+      ]
+     },
+     {
+      "id": "R0018",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R03"
+      ]
+     },
+     {
+      "id": "R0019",
+      "size": 3,
+      "fraud_members": 3,
+      "kind": "fragment",
+      "from": [
+       "R06"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.6666666666666666,
+   "ring_recall": 0.9090909090909091,
+   "true_rings": 11,
+   "predicted_rings": 15,
+   "matched_rings": 10,
+   "score": 89.39393939393938,
+   "honest_groups": 1,
+   "fragment_groups": 4,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 1,
+   "honest_apps_in_rings": 18,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "R01": {
+      "size": 18,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 18
+      }
+     },
+     "R02": {
+      "size": 27,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 27
+      }
+     },
+     "R03": {
+      "size": 24,
+      "matched": "R0004",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0004": 24
+      }
+     },
+     "R04": {
+      "size": 16,
+      "matched": "R0009",
+      "jaccard": 0.8,
+      "status": "matched",
+      "pieces": {
+       "R0009": 16
+      }
+     },
+     "R05": {
+      "size": 27,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 27
+      }
+     },
+     "R06": {
+      "size": 9,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 9
+      }
+     },
+     "R07": {
+      "size": 30,
+      "matched": "R0010",
+      "jaccard": 0.84,
+      "status": "matched",
+      "pieces": {
+       "R0010": 27,
+       "R0015": 3
+      }
+     },
+     "R08": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     },
+     "R09": {
+      "size": 30,
+      "matched": null,
+      "jaccard": 0.0,
+      "status": "fragmented",
+      "pieces": {
+       "R0005": 6,
+       "R0007": 3,
+       "R0012": 9,
+       "R0014": 11,
+       "R0015": 1
+      }
+     },
+     "R10": {
+      "size": 25,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 25
+      }
+     },
+     "R11": {
+      "size": 30,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 30
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0005",
+      "size": 8,
+      "fraud_members": 6,
+      "kind": "fragment",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0007",
+      "size": 7,
+      "fraud_members": 3,
+      "kind": "honest",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0012",
+      "size": 9,
+      "fraud_members": 9,
+      "kind": "fragment",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0014",
+      "size": 11,
+      "fraud_members": 11,
+      "kind": "fragment",
+      "from": [
+       "R09"
+      ]
+     },
+     {
+      "id": "R0015",
+      "size": 6,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "R07",
+       "R09"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  }
+ },
+ "blind-6001": {
+  "generator": "blind",
+  "old": {
+   "recall_at_2fpr": 0.9910714285714286,
+   "ring_precision": 0.45161290322580644,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 31,
+   "matched_rings": 14,
+   "score": 85.8438940092166,
+   "honest_groups": 14,
+   "fragment_groups": 3,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 60,
+   "fraud_apps_outside_rings": 1,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 10,
+      "matched": "R0031",
+      "jaccard": 0.6,
+      "status": "matched",
+      "pieces": {
+       "R0030": 4,
+       "R0031": 6
+      }
+     },
+     "B02": {
+      "size": 13,
+      "matched": "R0004",
+      "jaccard": 0.54,
+      "status": "matched",
+      "pieces": {
+       "R0004": 7,
+       "R0005": 6
+      }
+     },
+     "B03": {
+      "size": 10,
+      "matched": "R0010",
+      "jaccard": 0.6,
+      "status": "matched",
+      "pieces": {
+       "R0010": 6,
+       "R0011": 4
+      }
+     },
+     "B04": {
+      "size": 12,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 12
+      }
+     },
+     "B05": {
+      "size": 8,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 8
+      }
+     },
+     "B06": {
+      "size": 9,
+      "matched": "R0012",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0012": 9
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 3
+      }
+     },
+     "B09": {
+      "size": 4,
+      "matched": "R0025",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0025": 4
+      }
+     },
+     "B10": {
+      "size": 3,
+      "matched": "R0016",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0016": 3
+      }
+     },
+     "B11": {
+      "size": 9,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 9
+      }
+     },
+     "B12": {
+      "size": 12,
+      "matched": "R0021",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0021": 12
+      }
+     },
+     "B13": {
+      "size": 8,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 8
+      }
+     },
+     "B14": {
+      "size": 7,
+      "matched": "R0024",
+      "jaccard": 0.86,
+      "status": "matched",
+      "pieces": {
+       "R0024": 6
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0005",
+      "size": 6,
+      "fraud_members": 6,
+      "kind": "fragment",
+      "from": [
+       "B02"
+      ]
+     },
+     {
+      "id": "R0009",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0011",
+      "size": 4,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "B03"
+      ]
+     },
+     {
+      "id": "R0013",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0014",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0015",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0017",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0018",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0019",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0020",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0022",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0023",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0026",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0027",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0028",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0029",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0030",
+      "size": 4,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "B01"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 0.9910714285714286,
+   "ring_precision": 0.8235294117647058,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 17,
+   "matched_rings": 14,
+   "score": 95.14180672268907,
+   "honest_groups": 0,
+   "fragment_groups": 3,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 0,
+   "fraud_apps_outside_rings": 1,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 10,
+      "matched": "R0017",
+      "jaccard": 0.6,
+      "status": "matched",
+      "pieces": {
+       "R0016": 4,
+       "R0017": 6
+      }
+     },
+     "B02": {
+      "size": 13,
+      "matched": "R0004",
+      "jaccard": 0.54,
+      "status": "matched",
+      "pieces": {
+       "R0004": 7,
+       "R0005": 6
+      }
+     },
+     "B03": {
+      "size": 10,
+      "matched": "R0009",
+      "jaccard": 0.6,
+      "status": "matched",
+      "pieces": {
+       "R0009": 6,
+       "R0010": 4
+      }
+     },
+     "B04": {
+      "size": 12,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 12
+      }
+     },
+     "B05": {
+      "size": 8,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 8
+      }
+     },
+     "B06": {
+      "size": 9,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 9
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 3
+      }
+     },
+     "B09": {
+      "size": 4,
+      "matched": "R0015",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0015": 4
+      }
+     },
+     "B10": {
+      "size": 3,
+      "matched": "R0012",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0012": 3
+      }
+     },
+     "B11": {
+      "size": 9,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 9
+      }
+     },
+     "B12": {
+      "size": 12,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 12
+      }
+     },
+     "B13": {
+      "size": 8,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 8
+      }
+     },
+     "B14": {
+      "size": 7,
+      "matched": "R0014",
+      "jaccard": 0.86,
+      "status": "matched",
+      "pieces": {
+       "R0014": 6
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0005",
+      "size": 6,
+      "fraud_members": 6,
+      "kind": "fragment",
+      "from": [
+       "B02"
+      ]
+     },
+     {
+      "id": "R0010",
+      "size": 4,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "B03"
+      ]
+     },
+     {
+      "id": "R0016",
+      "size": 4,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "B01"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  }
+ },
+ "blind-6002": {
+  "generator": "blind",
+  "old": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.4827586206896552,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 29,
+   "matched_rings": 14,
+   "score": 87.06896551724138,
+   "honest_groups": 14,
+   "fragment_groups": 1,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 61,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 13,
+      "matched": "R0028",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0028": 13
+      }
+     },
+     "B02": {
+      "size": 11,
+      "matched": "R0026",
+      "jaccard": 0.64,
+      "status": "matched",
+      "pieces": {
+       "R0026": 7,
+       "R0027": 4
+      }
+     },
+     "B03": {
+      "size": 14,
+      "matched": "R0015",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0015": 14
+      }
+     },
+     "B04": {
+      "size": 13,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 13
+      }
+     },
+     "B05": {
+      "size": 11,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 11
+      }
+     },
+     "B06": {
+      "size": 15,
+      "matched": "R0023",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0023": 15
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0012",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0012": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 3
+      }
+     },
+     "B09": {
+      "size": 3,
+      "matched": "R0029",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0029": 3
+      }
+     },
+     "B10": {
+      "size": 4,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 4
+      }
+     },
+     "B11": {
+      "size": 12,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 12
+      }
+     },
+     "B12": {
+      "size": 14,
+      "matched": "R0022",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0022": 14
+      }
+     },
+     "B13": {
+      "size": 8,
+      "matched": "R0025",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0025": 8
+      }
+     },
+     "B14": {
+      "size": 6,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 6
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0001",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0003",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0004",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0008",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0009",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0010",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0014",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0016",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0017",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0018",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0019",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0020",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0021",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0024",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0027",
+      "size": 4,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "B02"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.9333333333333333,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 15,
+   "matched_rings": 14,
+   "score": 98.33333333333333,
+   "honest_groups": 0,
+   "fragment_groups": 1,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 0,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 13,
+      "matched": "R0014",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0014": 13
+      }
+     },
+     "B02": {
+      "size": 11,
+      "matched": "R0012",
+      "jaccard": 0.64,
+      "status": "matched",
+      "pieces": {
+       "R0012": 7,
+       "R0013": 4
+      }
+     },
+     "B03": {
+      "size": 14,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 14
+      }
+     },
+     "B04": {
+      "size": 13,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 13
+      }
+     },
+     "B05": {
+      "size": 11,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 11
+      }
+     },
+     "B06": {
+      "size": 15,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 15
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 3
+      }
+     },
+     "B09": {
+      "size": 3,
+      "matched": "R0015",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0015": 3
+      }
+     },
+     "B10": {
+      "size": 4,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 4
+      }
+     },
+     "B11": {
+      "size": 12,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 12
+      }
+     },
+     "B12": {
+      "size": 14,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 14
+      }
+     },
+     "B13": {
+      "size": 8,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 8
+      }
+     },
+     "B14": {
+      "size": 6,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 6
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0013",
+      "size": 4,
+      "fraud_members": 4,
+      "kind": "fragment",
+      "from": [
+       "B02"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  }
+ },
+ "blind-6003": {
+  "generator": "blind",
+  "old": {
+   "recall_at_2fpr": 0.9923664122137404,
+   "ring_precision": 0.4666666666666667,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 30,
+   "matched_rings": 14,
+   "score": 86.28498727735368,
+   "honest_groups": 14,
+   "fragment_groups": 2,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 66,
+   "fraud_apps_outside_rings": 5,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 19,
+      "matched": "R0008",
+      "jaccard": 0.58,
+      "status": "matched",
+      "pieces": {
+       "R0008": 11,
+       "R0009": 8
+      }
+     },
+     "B02": {
+      "size": 20,
+      "matched": "R0027",
+      "jaccard": 0.5,
+      "status": "matched",
+      "pieces": {
+       "R0026": 10,
+       "R0027": 10
+      }
+     },
+     "B03": {
+      "size": 11,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 11
+      }
+     },
+     "B04": {
+      "size": 13,
+      "matched": "R0029",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0029": 13
+      }
+     },
+     "B05": {
+      "size": 12,
+      "matched": "R0025",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0025": 12
+      }
+     },
+     "B06": {
+      "size": 8,
+      "matched": "R0012",
+      "jaccard": 0.75,
+      "status": "matched",
+      "pieces": {
+       "R0012": 6
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 3
+      }
+     },
+     "B09": {
+      "size": 4,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 4
+      }
+     },
+     "B10": {
+      "size": 3,
+      "matched": "R0024",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0024": 3
+      }
+     },
+     "B11": {
+      "size": 13,
+      "matched": "R0015",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0015": 13
+      }
+     },
+     "B12": {
+      "size": 8,
+      "matched": "R0020",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0020": 8
+      }
+     },
+     "B13": {
+      "size": 7,
+      "matched": "R0022",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0022": 7
+      }
+     },
+     "B14": {
+      "size": 6,
+      "matched": "R0005",
+      "jaccard": 0.5,
+      "status": "matched",
+      "pieces": {
+       "R0005": 3
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0001",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0003",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0006",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0007",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0009",
+      "size": 8,
+      "fraud_members": 8,
+      "kind": "fragment",
+      "from": [
+       "B01"
+      ]
+     },
+     {
+      "id": "R0010",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0014",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0016",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0017",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0018",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0019",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0021",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0023",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0026",
+      "size": 10,
+      "fraud_members": 10,
+      "kind": "fragment",
+      "from": [
+       "B02"
+      ]
+     },
+     {
+      "id": "R0028",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0030",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 0.9923664122137404,
+   "ring_precision": 0.875,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 16,
+   "matched_rings": 14,
+   "score": 96.49332061068702,
+   "honest_groups": 0,
+   "fragment_groups": 2,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 0,
+   "fraud_apps_outside_rings": 5,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 19,
+      "matched": "R0004",
+      "jaccard": 0.58,
+      "status": "matched",
+      "pieces": {
+       "R0004": 11,
+       "R0005": 8
+      }
+     },
+     "B02": {
+      "size": 20,
+      "matched": "R0015",
+      "jaccard": 0.5,
+      "status": "matched",
+      "pieces": {
+       "R0014": 10,
+       "R0015": 10
+      }
+     },
+     "B03": {
+      "size": 11,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 11
+      }
+     },
+     "B04": {
+      "size": 13,
+      "matched": "R0016",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0016": 13
+      }
+     },
+     "B05": {
+      "size": 12,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 12
+      }
+     },
+     "B06": {
+      "size": 8,
+      "matched": "R0007",
+      "jaccard": 0.75,
+      "status": "matched",
+      "pieces": {
+       "R0007": 6
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 3
+      }
+     },
+     "B09": {
+      "size": 4,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 4
+      }
+     },
+     "B10": {
+      "size": 3,
+      "matched": "R0012",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0012": 3
+      }
+     },
+     "B11": {
+      "size": 13,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 13
+      }
+     },
+     "B12": {
+      "size": 8,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 8
+      }
+     },
+     "B13": {
+      "size": 7,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 7
+      }
+     },
+     "B14": {
+      "size": 6,
+      "matched": "R0003",
+      "jaccard": 0.5,
+      "status": "matched",
+      "pieces": {
+       "R0003": 3
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0005",
+      "size": 8,
+      "fraud_members": 8,
+      "kind": "fragment",
+      "from": [
+       "B01"
+      ]
+     },
+     {
+      "id": "R0014",
+      "size": 10,
+      "fraud_members": 10,
+      "kind": "fragment",
+      "from": [
+       "B02"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  }
+ },
+ "blind-6004": {
+  "generator": "blind",
+  "old": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.4827586206896552,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 29,
+   "matched_rings": 14,
+   "score": 87.06896551724138,
+   "honest_groups": 14,
+   "fragment_groups": 1,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 62,
+   "fraud_apps_outside_rings": 2,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 18,
+      "matched": "R0024",
+      "jaccard": 0.5,
+      "status": "matched",
+      "pieces": {
+       "R0023": 9,
+       "R0024": 9
+      }
+     },
+     "B02": {
+      "size": 16,
+      "matched": "R0025",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0025": 16
+      }
+     },
+     "B03": {
+      "size": 11,
+      "matched": "R0005",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0005": 11
+      }
+     },
+     "B04": {
+      "size": 14,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 14
+      }
+     },
+     "B05": {
+      "size": 15,
+      "matched": "R0012",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0012": 15
+      }
+     },
+     "B06": {
+      "size": 11,
+      "matched": "R0016",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0016": 11
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 3
+      }
+     },
+     "B09": {
+      "size": 3,
+      "matched": "R0013",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0013": 3
+      }
+     },
+     "B10": {
+      "size": 3,
+      "matched": "R0020",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0020": 3
+      }
+     },
+     "B11": {
+      "size": 13,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 13
+      }
+     },
+     "B12": {
+      "size": 11,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 11
+      }
+     },
+     "B13": {
+      "size": 11,
+      "matched": "R0006",
+      "jaccard": 0.82,
+      "status": "matched",
+      "pieces": {
+       "R0006": 9
+      }
+     },
+     "B14": {
+      "size": 10,
+      "matched": "R0018",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0018": 10
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0003",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0007",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0008",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0010",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0014",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0015",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0017",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0019",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0021",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0022",
+      "size": 6,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0023",
+      "size": 9,
+      "fraud_members": 9,
+      "kind": "fragment",
+      "from": [
+       "B01"
+      ]
+     },
+     {
+      "id": "R0026",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0027",
+      "size": 5,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0028",
+      "size": 4,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     },
+     {
+      "id": "R0029",
+      "size": 3,
+      "fraud_members": 0,
+      "kind": "honest",
+      "from": []
+     }
+    ],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 0.9333333333333333,
+   "ring_recall": 1.0,
+   "true_rings": 14,
+   "predicted_rings": 15,
+   "matched_rings": 14,
+   "score": 98.33333333333333,
+   "honest_groups": 0,
+   "fragment_groups": 1,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 0,
+   "fraud_apps_outside_rings": 2,
+   "detail": {
+    "rings": {
+     "B01": {
+      "size": 18,
+      "matched": "R0014",
+      "jaccard": 0.5,
+      "status": "matched",
+      "pieces": {
+       "R0013": 9,
+       "R0014": 9
+      }
+     },
+     "B02": {
+      "size": 16,
+      "matched": "R0015",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0015": 16
+      }
+     },
+     "B03": {
+      "size": 11,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 11
+      }
+     },
+     "B04": {
+      "size": 14,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 14
+      }
+     },
+     "B05": {
+      "size": 15,
+      "matched": "R0008",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0008": 15
+      }
+     },
+     "B06": {
+      "size": 11,
+      "matched": "R0010",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0010": 11
+      }
+     },
+     "B07": {
+      "size": 4,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 4
+      }
+     },
+     "B08": {
+      "size": 3,
+      "matched": "R0007",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0007": 3
+      }
+     },
+     "B09": {
+      "size": 3,
+      "matched": "R0009",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0009": 3
+      }
+     },
+     "B10": {
+      "size": 3,
+      "matched": "R0012",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0012": 3
+      }
+     },
+     "B11": {
+      "size": 13,
+      "matched": "R0006",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0006": 13
+      }
+     },
+     "B12": {
+      "size": 11,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 11
+      }
+     },
+     "B13": {
+      "size": 11,
+      "matched": "R0005",
+      "jaccard": 0.82,
+      "status": "matched",
+      "pieces": {
+       "R0005": 9
+      }
+     },
+     "B14": {
+      "size": 10,
+      "matched": "R0011",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0011": 10
+      }
+     }
+    },
+    "false_groups": [
+     {
+      "id": "R0013",
+      "size": 9,
+      "fraud_members": 9,
+      "kind": "fragment",
+      "from": [
+       "B01"
+      ]
+     }
+    ],
+    "merged": []
+   }
+  }
+ },
+ "alt-2222": {
+  "generator": "alt",
+  "old": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 4,
+   "predicted_rings": 4,
+   "matched_rings": 4,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 0,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "AR1": {
+      "size": 24,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 24
+      }
+     },
+     "AR2": {
+      "size": 24,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 24
+      }
+     },
+     "AR3": {
+      "size": 20,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 20
+      }
+     },
+     "AR4": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 4,
+   "predicted_rings": 4,
+   "matched_rings": 4,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 1,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "AR1": {
+      "size": 24,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 24
+      }
+     },
+     "AR2": {
+      "size": 24,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 24
+      }
+     },
+     "AR3": {
+      "size": 20,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 20
+      }
+     },
+     "AR4": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 0.96,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  }
+ },
+ "alt-3333": {
+  "generator": "alt",
+  "old": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 4,
+   "predicted_rings": 4,
+   "matched_rings": 4,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 0,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "AR1": {
+      "size": 24,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 24
+      }
+     },
+     "AR2": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     },
+     "AR3": {
+      "size": 20,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 20
+      }
+     },
+     "AR4": {
+      "size": 24,
+      "matched": "R0004",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0004": 24
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  },
+  "new": {
+   "recall_at_2fpr": 1.0,
+   "ring_precision": 1.0,
+   "ring_recall": 1.0,
+   "true_rings": 4,
+   "predicted_rings": 4,
+   "matched_rings": 4,
+   "score": 100.0,
+   "honest_groups": 0,
+   "fragment_groups": 0,
+   "merged_groups": 0,
+   "missed_rings": 0,
+   "fragmented_rings": 0,
+   "honest_apps_in_rings": 2,
+   "fraud_apps_outside_rings": 0,
+   "detail": {
+    "rings": {
+     "AR1": {
+      "size": 24,
+      "matched": "R0001",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0001": 24
+      }
+     },
+     "AR2": {
+      "size": 24,
+      "matched": "R0002",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0002": 24
+      }
+     },
+     "AR3": {
+      "size": 20,
+      "matched": "R0003",
+      "jaccard": 1.0,
+      "status": "matched",
+      "pieces": {
+       "R0003": 20
+      }
+     },
+     "AR4": {
+      "size": 24,
+      "matched": "R0004",
+      "jaccard": 0.92,
+      "status": "matched",
+      "pieces": {
+       "R0004": 24
+      }
+     }
+    },
+    "false_groups": [],
+    "merged": []
+   }
+  }
+ }
+}

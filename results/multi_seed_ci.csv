@@ -1,6 +1,9 @@
-seed,recall_at_2fpr,ring_precision,ring_recall,matched_rings,predicted_rings,true_rings,total_score
-42,1.0,0.7143,0.9091,10,14,11,90.58
-101,1.0,0.9167,1.0,11,12,11,97.92
-202,0.9923,0.8462,1.0,11,13,11,95.77
-303,1.0,0.9167,1.0,11,12,11,97.92
-404,0.9962,0.6667,0.9091,10,15,11,89.2
+dataset,relation,detector,recall_at_2fpr,ring_precision,ring_recall,matched_rings,predicted_rings,true_rings,total_score
+main-5001,own,V6 (run.py),1.0,1.0,1.0,11,11,11,100.0
+main-5002,own,V6 (run.py),1.0,1.0,1.0,11,11,11,100.0
+main-5003,own,V6 (run.py),1.0,0.7857,1.0,11,14,11,94.64
+main-5004,own,V6 (run.py),1.0,0.9091,0.9091,10,11,11,95.45
+main-5005,own,V6 (run.py),1.0,1.0,1.0,11,11,11,100.0
+main-5006,own,V6 (run.py),1.0,1.0,1.0,11,11,11,100.0
+main-5007,own,V6 (run.py),1.0,0.8462,1.0,11,13,11,96.15
+main-5008,own,V6 (run.py),1.0,0.6667,0.9091,10,15,11,89.39

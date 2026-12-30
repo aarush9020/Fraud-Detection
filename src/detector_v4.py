@@ -27,7 +27,7 @@ import networkx as nx
 import numpy as np
 
 from .entity_resolution import names_fuzzy_match, norm_name_tokens
-from .graph_builder import FRAUDAR_C, REL_ALPHA, build_graph_with_context, parse_dob_ord, parse_ts_epoch
+from .graph_builder_v5_baseline import FRAUDAR_C, REL_ALPHA, build_graph_with_context, parse_dob_ord, parse_ts_epoch
 
 
 def fraudar_bipartite_peeling(n_apps: int, ent_groups: dict, entity_info: dict) -> np.ndarray:

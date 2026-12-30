@@ -15,11 +15,15 @@ from __future__ import annotations
 from collections import Counter
 import math
 import re
+import unicodedata
 from typing import Dict, List, Tuple
 
 
 def norm_name_tokens(name: str) -> Tuple[str, str]:
-    cleaned = re.sub(r"[^a-z\s]", " ", str(name).lower()).strip()
+    # Letters and combining marks of any script are kept, so a Devanagari name does not become empty
+    # (every empty surname would look like one family).
+    text = unicodedata.normalize("NFC", str(name).lower())
+    cleaned = "".join(ch if unicodedata.category(ch)[0] in "LM" else " " for ch in text)
     parts = [p for p in cleaned.split() if p]
     if not parts:
         return "", ""

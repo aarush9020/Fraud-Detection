@@ -1,8 +1,17 @@
-# PS-02 Demo Video Script (4 minutes)
+# PS-02 demo video script (about 4 minutes)
 
-- **0:00-0:40 Problem and compliance:** Instant Indian digital lending must stop coordinated rings without touching contacts, call logs or SMS (RBI Digital Lending Directions, Google Play policy). The payout account is what a ring must reuse.
-- **0:40-1:30 Generator:** Show `generation_report.txt`: 21/21 checks; a non-graph classifier gets AUC 0.59; the naive shared-ID rule pays 13.5% FPR. Show the five attack families and the honest decoys (family phones, kiosks, joint accounts).
-- **1:30-2:30 Detector live:** Run `python run.py --input testcases/applications.csv --output scores.csv` (~0.1 s). Explain the three V5 timing rules in one line each, using the organiser-sample ring (three strangers, one phone, 22 minutes) as the example V4 missed.
-- **2:30-3:15 Honest held-out:** Open `results/held_out_report.md`. Lead with the blind number (V5 87.0 vs V4 79.0 vs baseline 50.4, scored once on a generator written after V5 was frozen). Then say what we miss: kiosk morning bursts, a split 9-member SIM ring, zero-identifier members.
-- **3:15-3:50 Ring view:** Open `ring_view.html`, click one payout-funnel ring and one burst ring, and read the verdict sentence and top reasons aloud.
-- **3:50-4:00 Wrap-up:** Training-free and explainable; every ring comes with the shared entities and timing that justify holding disbursal.
+- **0:00-0:30 Problem.** One person can apply fifty times with small changes. Looked at one at a time, each application is
+  fine; the link between them is not. We use only data a compliant lending app may collect: no contacts, call logs or SMS.
+- **0:30-1:20 Our test set.** Open `testcases/README.md`, then `generation_report.txt` (21 of 21 checks). Show two rings:
+  one person applying 12 times from new PINs, and five phones passed between 15 applicants. Then show the honest
+  look-alikes: a kiosk agent, a family sharing a phone, a reissued number. Flagging every shared identifier would wrongly
+  flag 16% of honest applicants.
+- **1:20-2:10 Detector live.** Run `python run.py --input testcases/applications.csv --output scores.csv`, then
+  `evaluate.py`: 93.7, against 44.9 for the starter baseline.
+- **2:10-3:00 Ring view.** Open `ring_view.html`. Read one headline aloud ("6 of these 20 loans would be paid into the
+  same bank account"), point at the picture, then "Check this first". Open one re-used-identity ring as well.
+- **3:00-3:50 What we got wrong.** Open `results/held_out_report.md`. Say plainly: our only blind test gave an earlier
+  version 87.0, and we have since used that generator to improve, so newer scores on it are optimistic. A fraud farm that
+  looks exactly like a web kiosk is not grouped. Agents using one Android phone are wrongly flagged. The streaming scorer
+  is much weaker than the batch detector.
+- **3:50-4:00 Close.** Every flagged group comes with a reason and a next check a person can act on.

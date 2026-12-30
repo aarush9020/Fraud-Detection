@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats as sp_stats
 
+from .entity_resolution import names_fuzzy_match, norm_name_tokens
 from .config import (
     GeneratorConfig,
     OFFICIAL_APPS_COLUMNS,
@@ -250,7 +251,14 @@ def validate_and_report(
     for rid, m in ring_metrics.items():
         fam = ring_meta_lookup.get(rid, {}).get("attack_family", "")
         sub = ring_meta_lookup.get(rid, {}).get("subtype", "")
-        if fam == "identity_camouflage":
+        if sub == "pin_hopping_identity":
+            # Linked by re-used identities only: every member needs a near-identical name + birth date partner.
+            r_df = apps_df[apps_df["application_id"].isin(labels_df.loc[labels_df["ring_id"] == rid, "application_id"])]
+            people = [(*norm_name_tokens(n), pd.Timestamp(d)) for n, d in zip(r_df["name"], r_df["dob"])]
+            if not all(any(a is not b and abs((a[2] - b[2]).days) <= 3 and names_fuzzy_match(*a[:2], *b[:2]) >= 0.80
+                           for b in people) for a in people):
+                weak_rings.append(rid)
+        elif fam == "identity_camouflage":
             r_df = apps_df[apps_df["application_id"].isin(labels_df.loc[labels_df["ring_id"] == rid, "application_id"])]
             if r_df["pin_code"].nunique() > 2:
                 weak_rings.append(rid)

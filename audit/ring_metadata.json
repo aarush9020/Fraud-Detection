@@ -1,8 +1,8 @@
 {
   "seed": 42,
   "total_applications": 5000,
-  "fraud_count": 260,
-  "fraud_rate": 0.052,
+  "fraud_count": 287,
+  "fraud_rate": 0.0574,
   "window_days": 89,
   "benign_promo_days": [
     "2026-09-12",
@@ -10,10 +10,10 @@
   ],
   "camouflage_stats": {
     "partial_links_dropped": 0,
-    "relation_camo_kiosk_links": 14,
-    "relation_camo_legit_sim_links": 2,
-    "relation_camo_legit_payout_links": 8,
-    "feature_camo_replacements": 94
+    "relation_camo_kiosk_links": 17,
+    "relation_camo_legit_sim_links": 6,
+    "relation_camo_legit_payout_links": 3,
+    "feature_camo_replacements": 97
   },
   "rings": [
     {
@@ -147,6 +147,30 @@
       "camouflage": 0.85,
       "relation_camo_rate": 0.0,
       "description": "Zero exact ID reuse: 30 apps with fresh device/SIM/payout linked by fuzzy name/DOB clones + tight burst + PIN."
+    },
+    {
+      "ring_id": "R12",
+      "attack_family": "device_sim_farm",
+      "subtype": "rotating_phone_pool",
+      "configured_size": 15,
+      "actual_size": 15,
+      "temporal_profile": "moderate_cluster",
+      "hidden_lockstep_count": 0,
+      "camouflage": 0.0,
+      "relation_camo_rate": 0.0,
+      "description": "15 apps across 5 phones used by 3 people each, fresh SIM and account every time, one PIN."
+    },
+    {
+      "ring_id": "R13",
+      "attack_family": "identity_camouflage",
+      "subtype": "pin_hopping_identity",
+      "configured_size": 12,
+      "actual_size": 12,
+      "temporal_profile": "moderate_cluster",
+      "hidden_lockstep_count": 12,
+      "camouflage": 0.78,
+      "relation_camo_rate": 0.0,
+      "description": "One person applying 12 times with spelling changes, a new PIN and all-new identifiers each time."
     }
   ],
   "note": "INTERNAL AUDIT ONLY. Must never be exposed to a fraud detector during scoring."

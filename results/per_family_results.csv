@@ -1,6 +1,6 @@
-held_out_family,n_members,n_rings,v5_unsupervised_rec_2fpr,rf_loao_rec_2fpr,hgb_loao_rec_2fpr,hybrid_loao_rec_2fpr,v5_ring_recall,rings_matched
-device_sim_farm,52,3,1.0,1.0,1.0,1.0,0.6667,2/3
-identity_camouflage,30,1,1.0,1.0,1.0,1.0,1.0,1/1
+held_out_family,n_members,n_rings,v6_rec_2fpr,rf_rec_2fpr,hgb_rec_2fpr,v6_rf_blend_rec_2fpr,v6_ring_recall,rings_matched
+device_sim_farm,67,4,0.8657,1.0,0.8955,0.8657,1.0,4/4
+identity_camouflage,42,2,1.0,1.0,1.0,1.0,1.0,2/2
 multi_relational_aml_inspired,55,2,1.0,1.0,1.0,1.0,1.0,2/2
 shared_payout_account,69,3,1.0,1.0,1.0,1.0,1.0,3/3
 temporal_coordinated_burst,54,2,1.0,1.0,1.0,1.0,1.0,2/2
